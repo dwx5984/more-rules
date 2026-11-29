@@ -37,7 +37,11 @@
 - GeoSite 数据基于 v2fly 社区域名列表，由 Loyalsoldier 的生成器构建。 [v2fly/domain-list-community](https://github.com/v2fly/domain-list-community) · [Loyalsoldier/domain-list-custom](https://github.com/Loyalsoldier/domain-list-custom) · [第三方许可声明](THIRD-PARTY-NOTICES.md)
 - Claude、ChatGPT 和 Codex 的优先规则参考 Net.Coffee 的 [Claude 域名说明](https://ip.net.coffee/claude/site.html) 和 [ChatGPT / Codex 域名说明](https://ip.net.coffee/gpt/site.html)。配置使用这些页面列出的域名、IP 和 ASN 信息，网站文章及示例的权利归各自权利人。
 
-白名单的 HTTP 规则集由 Mihomo 按各自的 `interval` 更新。内联 GeoSite 分类固定在已发布的快照。下载新版 `geosite.dat` 后，可以用 Python 3 刷新内联分类，再提交更新后的 `mihomo.yaml`。
+## 规则更新
+
+GitHub Actions 每日北京时间 **07:00** 检查 Loyalsoldier 最新发布的 `geosite.dat`，核对 SHA-256、重新生成内联分类，并将变更提交到 `main`。3x-ui 继续从同一个地址抓取新配置。 [自动更新记录](https://github.com/dwx5984/more-rules/actions/workflows/refresh-geosite.yml)
+
+白名单的 HTTP 规则集由 Mihomo 按各自的 `interval` 更新。Net.Coffee 参考资料中的 AI 专项规则由仓库维护者维护。也可以下载新版 Loyalsoldier `geosite.dat`，用 Python 3 手动更新内联分类。
 
 ```sh
 python3 update-geosite.py /path/to/geosite.dat LOYALSOLDIER_RELEASE_COMMIT_SHA
