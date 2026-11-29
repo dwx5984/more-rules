@@ -1,0 +1,67 @@
+name: Refresh Loyalsoldier GeoSite
+
+on:
+  schedule:
+    - cron: '0 7 * * *'
+      timezone: Asia/Shanghai
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-geosite
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Verify and regenerate from the latest upstream GeoSite
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          data_dir=$(mktemp -d)
+          trap 'rm -rf "$data_dir"' EXIT
+
+          fetch() {
+            curl --fail --silent --show-error --location --retry 3 --connect-timeout 15 --max-time 90 "$@"
+          }
+
+          upstream_commit=$(fetch -H "Authorization: Bearer $GH_TOKEN" \
+            'https://api.github.com/repos/Loyalsoldier/v2ray-rules-dat/commits/release' \
+            | python3 -c 'import json, sys; print(json.load(sys.stdin)["sha"])')
+          if [[ ! "$upstream_commit" =~ ^[0-9a-f]{40}$ ]]; then
+            echo 'Invalid upstream commit SHA' >&2
+            exit 1
+          fi
+
+          upstream_files="https://raw.githubusercontent.com/Loyalsoldier/v2ray-rules-dat/$upstream_commit"
+          fetch "$upstream_files/geosite.dat" -o "$data_dir/geosite.dat"
+          fetch "$upstream_files/geosite.dat.sha256sum" -o "$data_dir/geosite.dat.sha256sum"
+          (cd "$data_dir" && sha256sum --check --strict geosite.dat.sha256sum)
+
+          echo "Loyalsoldier GeoSite commit: $upstream_commit"
+          python3 update-geosite.py "$data_dir/geosite.dat" "$upstream_commit"
+          git diff --check -- mihomo.yaml
+
+      - name: Publish the refreshed routing file
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- mihomo.yaml; then
+            echo 'The published GeoSite snapshot is already current.'
+            exit 0
+          fi
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- mihomo.yaml
+          git commit -m 'Refresh Loyalsoldier GeoSite rules'
+          git push origin HEAD:main
