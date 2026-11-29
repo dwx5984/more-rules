@@ -4,7 +4,7 @@
 
 ## 在 3x-ui 中启用
 
-1. 打开 [mihomo.yaml](mihomo.yaml)，点 **Raw**，复制 HTTPS 地址。
+1. 复制 `mihomo.yaml` 的 Raw 地址 <https://raw.githubusercontent.com/dwx5984/more-rules/main/mihomo.yaml>。
 2. 在 3x-ui v3.7.0 或更新版本中，进入 **面板设置 → 订阅 → Clash / Mihomo**，开启 **启用路由**，把地址填入 **全局路由规则**并保存。订阅使用面板生成的 Mihomo YAML。 [3x-ui 远程路由说明](https://github.com/MHSanaei/3x-ui/pull/6168)
 3. 在 Mihomo 客户端刷新订阅，使用 **规则（Rule）** 模式，在各服务组中选择节点。选择 `PROXY` 会跟随面板默认组当前选中的出口。
 
