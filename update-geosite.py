@@ -9,7 +9,21 @@ from pathlib import Path
 import re
 
 
-CATEGORIES = ("anthropic", "category-ntp", "category-ai-!cn")
+PROVIDERS = {
+    "anthropic": ("anthropic",),
+    "category-ntp": ("category-ntp",),
+    "category-ai-!cn": ("category-ai-!cn",),
+    "streaming": (
+        "apple-music", "apple-tvplus", "disney", "hbo", "netflix",
+        "primevideo", "spotify", "tiktok", "twitch", "youtube",
+    ),
+    "telegram": ("telegram",),
+    "google-services": ("google",),
+    "apple-services": ("apple",),
+    "microsoft-services": ("microsoft",),
+    "games-cn": ("category-games@cn",),
+    "games": ("category-games-!cn",),
+}
 RULE_TYPES = ("DOMAIN-KEYWORD", "DOMAIN-REGEX", "DOMAIN-SUFFIX", "DOMAIN")
 CONFIG = Path(__file__).resolve().parent / "mihomo.yaml"
 
@@ -46,7 +60,13 @@ def protobuf_fields(data):
 
 
 def geosite_rules(data):
-    wanted = {name.upper(): name for name in CATEGORIES}
+    wanted = {}
+    results = {}
+    for source in set().union(*PROVIDERS.values()):
+        name, _, attribute = source.partition("@")
+        wanted.setdefault(name.upper(), {})[source] = attribute.encode("ascii")
+        results[source] = set()
+
     for field, site in protobuf_fields(data):
         if field != 1:
             continue
@@ -54,13 +74,21 @@ def geosite_rules(data):
         name = next(value.decode("ascii") for key, value in entries if key == 1)
         if name not in wanted:
             continue
-        rules = set()
         for key, domain in entries:
-            if key == 2:
-                fields = dict(protobuf_fields(domain))
-                rule_type = RULE_TYPES[fields.get(1, 0)]
-                rules.add(f"{rule_type},{fields[2].decode('utf-8')}")
-        yield wanted[name], sorted(rules)
+            if key != 2:
+                continue
+            domain_fields = list(protobuf_fields(domain))
+            fields = dict(domain_fields)
+            rule_type = RULE_TYPES[fields.get(1, 0)]
+            rule = f"{rule_type},{fields[2].decode('utf-8')}"
+            attributes = {
+                value for field, entry in domain_fields if field == 3
+                for subfield, value in protobuf_fields(entry) if subfield == 1
+            }
+            for source, attribute in wanted[name].items():
+                if not attribute or attribute in attributes:
+                    results[source].add(rule)
+    return results
 
 
 def main():
@@ -71,10 +99,14 @@ def main():
     if not re.fullmatch(r"[0-9a-f]{40}", args.commit):
         parser.error("commit must be a full lowercase Git SHA")
 
-    categories = dict(geosite_rules(args.geosite.read_bytes()))
-    missing = [name for name in CATEGORIES if not categories.get(name)]
+    source_rules = geosite_rules(args.geosite.read_bytes())
+    missing = sorted(name for name, rules in source_rules.items() if not rules)
     if missing:
         parser.error(f"missing or empty category: {', '.join(missing)}")
+    providers = {
+        name: sorted(set().union(*(source_rules[source] for source in sources)))
+        for name, sources in PROVIDERS.items()
+    }
 
     config = CONFIG.read_text(encoding="utf-8")
     config, marker_count = re.subn(
@@ -82,9 +114,9 @@ def main():
     )
     if marker_count != 1:
         parser.error("missing or duplicate source commit marker")
-    for name in CATEGORIES:
+    for name, rules in providers.items():
         marker = re.escape(name)
-        body = "\n".join(f"      - {json.dumps(rule, ensure_ascii=False)}" for rule in categories[name])
+        body = "\n".join(f"      - {json.dumps(rule, ensure_ascii=False)}" for rule in rules)
         config, marker_count = re.subn(
             rf"(      # BEGIN GENERATED {marker}\n).*?(\n?      # END GENERATED {marker})",
             lambda match: f"{match[1]}{body}\n{match[2].lstrip(chr(10))}",
@@ -94,7 +126,7 @@ def main():
         if marker_count != 1:
             parser.error(f"missing or duplicate YAML markers for {name}")
     CONFIG.write_text(config, encoding="utf-8")
-    print(", ".join(f"{name}: {len(categories[name])}" for name in CATEGORIES))
+    print(", ".join(f"{name}: {len(rules)}" for name, rules in providers.items()))
 
 
 if __name__ == "__main__":
