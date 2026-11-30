@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Based on Loyalsoldier/clash-rules. See README.md for credits and changes.
-# GeoSite source commit: 50fd06259c8543144976fc1699e9d2e60c1dda00
+# GeoSite source commit: c006c5906b0ba9620d37ae147435fca8f7c3881a
 
 proxy-groups:
   - name: AI服务
