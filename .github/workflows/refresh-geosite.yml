@@ -1,4 +1,4 @@
-name: Refresh Loyalsoldier GeoSite
+name: Refresh Loyalsoldier rules
 
 on:
   schedule:
@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Verify and regenerate from the latest upstream GeoSite
+      - name: Verify and regenerate the Loyalsoldier rule sets
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -49,19 +49,44 @@ jobs:
 
           echo "Loyalsoldier GeoSite commit: $upstream_commit"
           python3 update-geosite.py "$data_dir/geosite.dat" "$upstream_commit"
+
+          clash_commit=$(fetch -H "Authorization: Bearer $GH_TOKEN" \
+            'https://api.github.com/repos/Loyalsoldier/clash-rules/commits/release' \
+            | python3 -c 'import json, sys; print(json.load(sys.stdin)["sha"])')
+          if [[ ! "$clash_commit" =~ ^[0-9a-f]{40}$ ]]; then
+            echo 'Invalid Clash rules commit SHA' >&2
+            exit 1
+          fi
+
+          fetch 'https://github.com/MetaCubeX/mihomo/releases/download/v1.19.34/mihomo-linux-amd64-compatible-v1.19.34.gz' \
+            -o "$data_dir/mihomo.gz"
+          echo "2763f5b414527f7baf6dc57e3f82f3ab561eedf34bfd7c2f2cde1f7e592efe06  $data_dir/mihomo.gz" \
+            | sha256sum --check --strict
+          gzip -dc "$data_dir/mihomo.gz" > "$data_dir/mihomo"
+          chmod +x "$data_dir/mihomo"
+
+          for name in direct proxy reject; do
+            fetch "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/$clash_commit/$name.txt" \
+              -o "$data_dir/$name.txt"
+            "$data_dir/mihomo" convert-ruleset domain yaml "$data_dir/$name.txt" "$data_dir/loyalsoldier-$name.mrs"
+            test -s "$data_dir/loyalsoldier-$name.mrs"
+          done
+          mkdir -p ruleset
+          cp "$data_dir"/*.mrs ruleset/
+          sed -i "s/^# Clash rule source commit: .*/# Clash rule source commit: $clash_commit/" mihomo.yaml
           git diff --check -- mihomo.yaml
 
-      - name: Publish the refreshed routing file
+      - name: Publish the refreshed routing files
         shell: bash
         run: |
           set -euo pipefail
-          if git diff --quiet -- mihomo.yaml; then
-            echo 'The published GeoSite snapshot is already current.'
+          git add -- mihomo.yaml ruleset/loyalsoldier-{direct,proxy,reject}.mrs
+          if git diff --cached --quiet; then
+            echo 'The published rules are already current.'
             exit 0
           fi
 
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- mihomo.yaml
-          git commit -m 'Refresh Loyalsoldier GeoSite rules'
+          git commit -m 'Refresh Loyalsoldier routing rules'
           git push origin HEAD:main
