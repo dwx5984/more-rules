@@ -4,22 +4,37 @@
 # GeoSite source commit: c006c5906b0ba9620d37ae147435fca8f7c3881a
 
 proxy-groups:
+  # Define PROXY here so the panel's default group also receives an icon.
+  # Node names come from the subscription; do not reference PROXY itself.
+  - name: PROXY
+    type: select
+    include-all-proxies: true
+    icon: https://raw.githubusercontent.com/Koolson/Qure/b16b260625f873266f6a6a9b88710132774997b8/IconSet/Color/Proxy.png
   - name: AI服务
     type: select
     proxies: [PROXY]
     include-all-proxies: true
+    icon: https://raw.githubusercontent.com/Koolson/Qure/b16b260625f873266f6a6a9b88710132774997b8/IconSet/Color/AI.png
   - name: 苹果服务
     type: select
     proxies: [DIRECT, PROXY]
     include-all-proxies: true
+    icon: https://raw.githubusercontent.com/Koolson/Qure/b16b260625f873266f6a6a9b88710132774997b8/IconSet/Color/Apple.png
   - name: Google服务
     type: select
     proxies: [PROXY]
     include-all-proxies: true
+    icon: https://raw.githubusercontent.com/Koolson/Qure/b16b260625f873266f6a6a9b88710132774997b8/IconSet/Color/Google.png
   - name: Telegram
     type: select
     proxies: [PROXY]
     include-all-proxies: true
+    icon: https://raw.githubusercontent.com/Koolson/Qure/b16b260625f873266f6a6a9b88710132774997b8/IconSet/Color/Telegram.png
+  - name: 漏网之鱼
+    type: select
+    proxies: [PROXY, DIRECT]
+    include-all-proxies: true
+    icon: https://raw.githubusercontent.com/Koolson/Qure/b16b260625f873266f6a6a9b88710132774997b8/IconSet/Color/Final.png
 
 rule-providers:
   ai-priority:
@@ -558,4 +573,4 @@ rules:
   - RULE-SET,telegramcidr,Telegram
   - GEOIP,LAN,DIRECT
   - GEOIP,CN,DIRECT
-  - MATCH,PROXY
+  - MATCH,漏网之鱼
