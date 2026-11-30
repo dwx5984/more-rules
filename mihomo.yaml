@@ -3,6 +3,62 @@
 # Clash rule source commit: 29ef1dbb595eed9843f6fff37d06ac97f5fd28d1
 # GeoSite source commit: c006c5906b0ba9620d37ae147435fca8f7c3881a
 
+# DNS privacy baseline. 3x-ui remote templates need subClashRemoteDNS enabled.
+# TUN / IPv6 must also be checked in the client's effective configuration.
+ipv6: false
+tun:
+  enable: true
+  stack: gvisor
+  auto-route: true
+  auto-detect-interface: true
+  strict-route: true
+  dns-hijack:
+    - any:53
+    - tcp://any:53
+
+dns:
+  enable: true
+  listen: 127.0.0.1:1053
+  ipv6: false
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter-mode: blacklist
+  fake-ip-filter:
+    - localhost
+    - +.localhost
+    - +.lan
+    - +.local
+    - +.home.arpa
+    - localhost.ptlogin2.qq.com
+    - +.msftncsi.com
+    - +.msftconnecttest.com
+  use-hosts: true
+  use-system-hosts: false
+  prefer-h3: false
+  respect-rules: true
+  # IP-literal DoH avoids a plaintext lookup of the resolver itself.
+  # Only proxy-node / resolver bootstrap queries use these direct connections.
+  default-nameserver:
+    - https://223.5.5.5/dns-query#DIRECT
+    - https://1.12.12.12/dns-query#DIRECT
+  proxy-server-nameserver:
+    - https://223.5.5.5/dns-query#DIRECT
+    - https://1.12.12.12/dns-query#DIRECT
+  # All ordinary lookups, including DIRECT destinations, go through PROXY.
+  # No system / DHCP / plaintext / domestic-domain fallback.
+  nameserver:
+    - https://1.1.1.1/dns-query#PROXY
+    - https://8.8.8.8/dns-query#PROXY
+  direct-nameserver:
+    - https://1.1.1.1/dns-query#PROXY
+    - https://8.8.8.8/dns-query#PROXY
+  direct-nameserver-follow-policy: true
+  nameserver-policy:
+    "rule-set:ai-priority,anthropic,category-ai-!cn":
+      - https://1.1.1.1/dns-query#AI服务
+      - https://8.8.8.8/dns-query#AI服务
+  fallback: []
+
 proxy-groups:
   # Define PROXY here so the panel's default group also receives an icon.
   # Node names come from the subscription; do not reference PROXY itself.

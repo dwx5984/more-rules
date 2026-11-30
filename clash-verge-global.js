@@ -1,4 +1,4 @@
-// 补充订阅缺少的 AI 分流规则；策略组、图标和兜底规则由订阅提供。
+// 安装 DNS 防泄漏基线并补充 AI 分流；策略组、图标和兜底规则由订阅提供。
 function main(config, profileName) {
   const target = "AI服务";
   const groups = config["proxy-groups"] || [];
@@ -6,6 +6,63 @@ function main(config, profileName) {
     console.log("[AI routing] 缺少 AI 服务组，跳过 " + profileName);
     return config;
   }
+  if (!groups.some(group => group.name === "PROXY")) {
+    throw new Error("[DNS privacy] 缺少 PROXY 组，无法安全安装加密 DNS");
+  }
+
+  // 与 mihomo.yaml 的 DNS 基线一致。整体替换，清除订阅遗留的 system、
+  // 明文 fallback、直连 nameserver-policy 和 proxy-server-nameserver-policy。
+  const proxyDoh = [
+    "https://1.1.1.1/dns-query#PROXY",
+    "https://8.8.8.8/dns-query#PROXY"
+  ];
+  config.dns = {
+    enable: true,
+    listen: "127.0.0.1:1053",
+    ipv6: false,
+    "enhanced-mode": "fake-ip",
+    "fake-ip-range": "198.18.0.1/16",
+    "fake-ip-filter-mode": "blacklist",
+    "fake-ip-filter": [
+      "localhost", "+.localhost", "+.lan", "+.local", "+.home.arpa",
+      "localhost.ptlogin2.qq.com", "+.msftncsi.com", "+.msftconnecttest.com"
+    ],
+    "use-hosts": true,
+    "use-system-hosts": false,
+    "prefer-h3": false,
+    "respect-rules": true,
+    "default-nameserver": [
+      "https://223.5.5.5/dns-query#DIRECT",
+      "https://1.12.12.12/dns-query#DIRECT"
+    ],
+    "proxy-server-nameserver": [
+      "https://223.5.5.5/dns-query#DIRECT",
+      "https://1.12.12.12/dns-query#DIRECT"
+    ],
+    nameserver: proxyDoh.slice(),
+    "direct-nameserver": proxyDoh.slice(),
+    "direct-nameserver-follow-policy": true,
+    "nameserver-policy": {
+      "rule-set:ai-priority,anthropic,category-ai-!cn": [
+        "https://1.1.1.1/dns-query#AI服务",
+        "https://8.8.8.8/dns-query#AI服务"
+      ]
+    },
+    fallback: []
+  };
+  // 某些其他订阅有 AI 组但缺少本仓库的内联规则集，不引用不存在的规则集。
+  if (!["ai-priority", "anthropic", "category-ai-!cn"].every(
+    name => config["rule-providers"] && config["rule-providers"][name])) {
+    config.dns["nameserver-policy"] = {};
+  }
+  config.ipv6 = false;
+  config.tun = Object.assign({}, config.tun, {
+    "auto-route": true,
+    "auto-detect-interface": true,
+    "strict-route": true,
+    "dns-hijack": ["any:53", "tcp://any:53"]
+  });
+  // 不设置 tun.enable：虚拟网卡开关仍由客户端界面控制。
 
   const desired = [
     "PROCESS-NAME,ChatGPT",

@@ -21,6 +21,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Check the DNS privacy override
+        run: node --test tests/dns-privacy.test.cjs
+
       - name: Verify and regenerate the Loyalsoldier rule sets
         shell: bash
         env:
