@@ -32,6 +32,14 @@ Apple Music 的 `music.apple.com` 及其子域已经由 `apple` 覆盖。补充�
 
 `ai-priority` 中的 Intercom、Persona、Sentry、Datadog、Sift 等匹配可以覆盖其他服务的共享端点。`category-ntp` 也会匹配其他应用访问的同一批时间服务器。规则按域名或 IP 匹配，因此这些流量会使用 **AI服务** 当前选择的出口。
 
+## Clash Verge 全局扩展脚本（可选）
+
+[`clash-verge-global.js`](clash-verge-global.js) 保存本地使用的全局扩展脚本。在 Clash Verge 的 **订阅 → 全局扩展脚本** 中粘贴文件内容并保存。脚本在客户端运行，需单独安装；更新 `mihomo.yaml` 不会自动安装或同步此脚本。
+
+脚本要求订阅已包含 **AI服务** 策略组，否则跳过该订阅。它为 ChatGPT、Codex、Claude 的进程名和进程路径，以及列表中的补充域名生成指向 `AI服务` 的规则，例如 `PROCESS-NAME,codex,AI服务`。补充规则插在订阅开头连续的 AI 规则之后、其他分流规则之前；能够从前面的规则和内联规则集中确认已覆盖的条件会跳过。共享认证、验证和支付域名也可能匹配其他应用的访问。
+
+当订阅名称恰好为 `3xui` 时，脚本还补充 `IP-ASN,399358,AI服务,no-resolve`，启用 Geo 数据自动更新，并在未设置更新间隔时设为 24 小时。这部分是本地客户端补充；公共 `mihomo.yaml` 仍使用兼容 Clash Mi 的 CIDR 规则。策略组、图标和最终兜底规则均由订阅提供，脚本不会重复创建或覆盖它们。
+
 ## 来源与许可
 
 - 白名单结构和 HTTP 规则集来自 Loyalsoldier。本项目加入 AI 优先规则和服务策略组，并调整了 Apple、Google 与 Telegram 规则的出口。完整 YAML 与转换脚本按 GPL-3.0 发布。 [Loyalsoldier/clash-rules](https://github.com/Loyalsoldier/clash-rules) · [GPL-3.0](LICENSE)
