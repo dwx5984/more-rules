@@ -42,9 +42,13 @@ test("removes inherited plaintext DNS, system fallback and direct policies", () 
     assert.ok(dns[key].length > 0);
     for (const url of dns[key]) assert.match(url, /^https:\/\/\d+\.\d+\.\d+\.\d+\/dns-query(?:#(?:DIRECT|PROXY))?$/);
   }
-  for (const key of ["nameserver", "direct-nameserver"]) {
-    for (const url of dns[key]) assert.ok(url.endsWith("#PROXY"));
-  }
+  for (const url of dns.nameserver) assert.ok(url.endsWith("#PROXY"));
+  // DIRECT downloads need local CDN answers while AI keeps its proxy DNS.
+  assert.deepEqual(dns["direct-nameserver"], [
+    "https://223.5.5.5/dns-query#DIRECT",
+    "https://1.12.12.12/dns-query#DIRECT"
+  ]);
+  assert.equal(dns["direct-nameserver-follow-policy"], true);
   for (const list of Object.values(dns["nameserver-policy"])) {
     for (const url of list) assert.ok(url.endsWith("#AI服务"));
   }

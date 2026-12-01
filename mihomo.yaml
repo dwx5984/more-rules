@@ -37,21 +37,22 @@ dns:
   prefer-h3: false
   respect-rules: true
   # IP-literal DoH avoids a plaintext lookup of the resolver itself.
-  # Only proxy-node / resolver bootstrap queries use these direct connections.
+  # Bootstrap and DIRECT destinations use domestic encrypted resolvers.
   default-nameserver:
     - https://223.5.5.5/dns-query#DIRECT
     - https://1.12.12.12/dns-query#DIRECT
   proxy-server-nameserver:
     - https://223.5.5.5/dns-query#DIRECT
     - https://1.12.12.12/dns-query#DIRECT
-  # All ordinary lookups, including DIRECT destinations, go through PROXY.
-  # No system / DHCP / plaintext / domestic-domain fallback.
+  # Default lookups go through PROXY; DIRECT exits re-resolve locally.
+  # No system / DHCP / plaintext fallback.
   nameserver:
     - https://1.1.1.1/dns-query#PROXY
     - https://8.8.8.8/dns-query#PROXY
+  # Preserve local CDN scheduling for direct downloads. AI policy still wins.
   direct-nameserver:
-    - https://1.1.1.1/dns-query#PROXY
-    - https://8.8.8.8/dns-query#PROXY
+    - https://223.5.5.5/dns-query#DIRECT
+    - https://1.12.12.12/dns-query#DIRECT
   direct-nameserver-follow-policy: true
   nameserver-policy:
     "rule-set:ai-priority,anthropic,category-ai-!cn":

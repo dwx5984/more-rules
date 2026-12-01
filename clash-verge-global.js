@@ -40,7 +40,11 @@ function main(config, profileName) {
       "https://1.12.12.12/dns-query#DIRECT"
     ],
     nameserver: proxyDoh.slice(),
-    "direct-nameserver": proxyDoh.slice(),
+    // 直连出口使用国内加密解析，避免代理侧 DNS 把下载调度到远端 CDN。
+    "direct-nameserver": [
+      "https://223.5.5.5/dns-query#DIRECT",
+      "https://1.12.12.12/dns-query#DIRECT"
+    ],
     "direct-nameserver-follow-policy": true,
     "nameserver-policy": {
       "rule-set:ai-priority,anthropic,category-ai-!cn": [

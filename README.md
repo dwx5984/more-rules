@@ -1,6 +1,6 @@
 # more-rules
 
-适用于 3x-ui 的 Clash / Mihomo 远程路由。以 Loyalsoldier 的白名单配置为基础，提供 AI、Apple、Google、Telegram 和漏网之鱼策略组，以及以隐私优先的加密 DNS 配置。 [Loyalsoldier/clash-rules](https://github.com/Loyalsoldier/clash-rules)
+适用于 3x-ui 的 Clash / Mihomo 远程路由。以 Loyalsoldier 的白名单配置为基础，提供 AI、Apple、Google、Telegram 和漏网之鱼策略组，以及按直连／代理出口分流的加密 DNS 配置。 [Loyalsoldier/clash-rules](https://github.com/Loyalsoldier/clash-rules)
 
 ## 在 3x-ui 中启用
 
@@ -38,7 +38,7 @@ Apple Music 的 `music.apple.com` 及其子域已经由 `apple` 覆盖。补充�
 
 [`clash-verge-global.js`](clash-verge-global.js) 保存本地使用的全局扩展脚本。在 Clash Verge 的 **订阅 → 全局扩展脚本** 中粘贴文件内容并保存。脚本在客户端运行，需单独安装；更新 `mihomo.yaml` 不会自动安装或同步此脚本。
 
-脚本要求订阅已包含 **AI服务** 策略组，否则跳过该订阅；有 AI 组而缺少 `PROXY` 时拒绝安装。它整体替换 `dns` 为下文的隐私基线，防止旧订阅中的明文解析、系统回退和直连 DNS 策略残留，并补充 TUN 的 DNS 接管设置。没有本仓库 AI 规则集的其他订阅只使用默认 `PROXY` DNS，不引用缺失的规则集。DNS 监听、IPv6 和自定义内网解析等设置会被覆盖，需要这些功能时应调整基线后再安装。
+脚本要求订阅已包含 **AI服务** 策略组，否则跳过该订阅；有 AI 组而缺少 `PROXY` 时拒绝安装。它整体替换 `dns` 为下文的隐私基线，防止旧订阅中的明文解析、系统回退和直连 DNS 策略残留，并补充 TUN 的 DNS 接管设置。没有本仓库 AI 规则集的其他订阅使用默认 `PROXY` DNS 和直连出口的国内 DoH，不引用缺失的规则集。DNS 监听、IPv6 和自定义内网解析等设置会被覆盖，需要这些功能时应调整基线后再安装。
 
 脚本还为 ChatGPT、Codex、Claude 的进程名和进程路径，以及列表中的补充域名生成指向 `AI服务` 的规则，例如 `PROCESS-NAME,codex,AI服务`。补充规则插在订阅开头连续的 AI 规则之后、其他分流规则之前；能够从前面的规则和内联规则集中确认已覆盖的条件会跳过。共享认证、验证和支付域名也可能匹配其他应用的访问。
 
@@ -46,30 +46,32 @@ Apple Music 的 `music.apple.com` 及其子域已经由 `apple` 覆盖。补充�
 
 ## DNS 防泄漏方案
 
-核对日期：**2026-11-30**。配置以 Mihomo 官方 DNS / TUN 文档为依据，采用 **TUN 接管 + Fake-IP + 指定代理出口的 DoH + 独立节点引导解析**。配置内容在 [`mihomo.yaml`](mihomo.yaml) 的 `dns`、`tun` 和顶层 `ipv6` 中；Clash Verge 脚本安装相同 DNS 基线。这是本项目选择的隐私优先方案，并不保证所有平台、应用和网络下绝对零泄漏。 [Mihomo DNS 参数](https://wiki.metacubex.one/config/dns/) · [TUN 参数与平台限制](https://wiki.metacubex.one/config/inbound/tun/)
+核对日期：**2026-12-01**。配置以 Mihomo 官方 DNS / TUN 文档为依据，采用 **TUN 接管 + Fake-IP + 按出口分流的 DoH + 独立节点引导解析**。配置内容在 [`mihomo.yaml`](mihomo.yaml) 的 `dns`、`tun` 和顶层 `ipv6` 中；Clash Verge 脚本安装相同 DNS 基线。此方案兼顾加密解析与本地 CDN 调度，并不保证所有平台、应用和网络下绝对零泄漏。 [Mihomo DNS 参数](https://wiki.metacubex.one/config/dns/) · [TUN 参数与平台限制](https://wiki.metacubex.one/config/inbound/tun/)
 
 | 环节 | 本项目配置 | 作用及代价 |
 | --- | --- | --- |
 | 系统流量 | 开启 TUN、自动路由，`strict-route: true` | 覆盖不遵守系统代理的应用；严格路由的效果取决于操作系统 |
 | 传统 DNS | `any:53`、`tcp://any:53` | 接管进入 TUN 的 UDP / TCP 53 请求；无法接管未进入 TUN 的流量 |
-| 应用查询 | Fake-IP，默认 Cloudflare / Google 的 IP 地址 DoH，固定 `#PROXY` | 解析器地址本身不用先查 DNS；业务域名不送给本地运营商 DNS |
+| 应用查询 | Fake-IP，默认 Cloudflare / Google 的 IP 地址 DoH，固定 `#PROXY` | 解析器地址本身不用先查 DNS；默认查询经代理；直连出口按下行配置重新解析 |
 | AI 查询 | `rule-set:ai-priority,anthropic,category-ai-!cn` 使用同样 DoH，固定 `#AI服务` | 需要本地真实解析时跟随 AI 组；部分代理协议会直接把目标域名交给远端解析 |
-| 直连网站 | `direct-nameserver` 也固定 `#PROXY`，遵循 AI DNS policy | 网页仍按路由直连，DNS 经代理；可能增加延迟或影响本地 CDN 调度，代理不可用时直连域名也可能无法解析 |
+| 直连网站 | `direct-nameserver` 为阿里 `223.5.5.5` / 腾讯 `1.12.12.12` 的 DoH，固定 `#DIRECT`，仍遵循 AI DNS policy | 按本地出口调度 CDN，避免直连下载使用代理侧分配的慢节点；国内解析器能看到直连域名及本机公网 IP |
 | 节点引导 | `default-nameserver` / `proxy-server-nameserver` 为 `https://223.5.5.5/dns-query#DIRECT` 与 `https://1.12.12.12/dns-query#DIRECT` | 避免“连接代理需要先通过代理解析节点”的循环；这些解析器能看到节点域名及本机公网 IP |
 | 失败处理 | 不配置 system / DHCP / 明文 DNS 回退，也无国内业务域名的直连 DNS policy | 配置的加密上游不可用时允许解析失败，不为恢复连接而降级明文 |
 | 监听 | `127.0.0.1:1053` | DNS 只在本机监听，不为局域网提供开放解析服务 |
 | IPv6 | 顶层与 DNS 均为 `false`，不返回 AAAA | 减少双栈路径差异；不等于关闭系统 IPv6，也不能阻止缓存或硬编码 IPv6 绕过 TUN |
 
-`respect-rules: true` 与 `prefer-h3: false` 配合使用；上游的 `#PROXY`、`#AI服务`、`#DIRECT` 显式指定连接出口，比仅依靠规则匹配解析器 IP 更明确。两个业务 DoH 是冗余上游，不是先后优先级；可能同时查询。保留正常证书校验，不使用 `skip-cert-verify`，不主动添加携带客户端网段的 ECS。 [DNS 出口与附加参数](https://wiki.metacubex.one/config/dns/#附加参数) · [Cloudflare DoH](https://developers.cloudflare.com/1.1.1.1/encryption/dns-over-https/make-api-requests/) · [Google DoH](https://developers.google.com/speed/public-dns/docs/doh)
+`respect-rules: true` 与 `prefer-h3: false` 配合使用；上游的 `#PROXY`、`#AI服务`、`#DIRECT` 显式指定连接出口，比仅依靠规则匹配解析器 IP 更明确。每组 DoH 是冗余上游，不是先后优先级；可能同时查询。保留正常证书校验，不使用 `skip-cert-verify`，不主动添加携带客户端网段的 ECS。 [DNS 出口与附加参数](https://wiki.metacubex.one/config/dns/#附加参数) · [Cloudflare DoH](https://developers.cloudflare.com/1.1.1.1/encryption/dns-over-https/make-api-requests/) · [Google DoH](https://developers.google.com/speed/public-dns/docs/doh)
 
 `PROXY` 及 `AI服务` 必须最终选择可用的代理节点。不要把它们改为直连，也不要让其故障回退到 `DIRECT`。本项目的 `PROXY` 仅收录订阅节点；其他服务组仍保留原有分流选择。DNS 保护不改变网页的 DIRECT / PROXY 分流，直连网站当然仍会看到本机公网 IP。
+
+2026-12-01 修复直连下载的 CDN 调度：旧版将 `direct-nameserver` 也送到代理 DoH，TRAE 同一安装包在这些返回节点上只有约 18–52 KB/s，国内 DoH 返回节点经 TUN 直连可达约 12.4 MB/s。更新远程模板后，已安装旧版全局脚本的 Clash Verge 还需同步更新脚本，否则会覆盖订阅中的修复。重新加载配置后，让下载重新建立连接。
 
 ### 本机 Clash Verge
 
 1. 备份全局脚本及 TUN 设置，在 **订阅 → 全局扩展脚本** 中安装 [`clash-verge-global.js`](clash-verge-global.js)，保存后重新激活当前订阅。脚本不会随远程订阅自动同步。
 2. **设置 → 虚拟网卡模式**保持开启。只开系统代理不能覆盖系统 DNS；脚本保留界面的 TUN 开关，不会在你手动关闭后强行打开。
 3. **设置 → DNS 覆写**关闭，避免客户端自带 DNS 覆盖脚本。**IPv6** 关闭。TUN 设置中启用自动路由、自动检测出口、严格路由，DNS 劫持填 `any:53,tcp://any:53`。如界面与脚本冲突，以修正后的运行时配置为准。
-4. 在 **订阅 → 查看运行时订阅** 检查 `dns`、`tun`：DNS 仅本机监听、无 `system` 或裸 IP 解析器，业务上游带 `#PROXY` / `#AI服务`，节点解析带 `#DIRECT`；`tun.enable` 为 `true`，DNS 接管包含 UDP 与 TCP。不要只检查订阅原文件。
+4. 在 **订阅 → 查看运行时订阅** 检查 `dns`、`tun`：DNS 仅本机监听、无 `system` 或裸 IP 解析器，默认和 AI 上游带 `#PROXY` / `#AI服务`，直连及节点解析为国内 DoH 并带 `#DIRECT`；`tun.enable` 为 `true`，DNS 接管包含 UDP 与 TCP。不要只检查订阅原文件。
 5. macOS 切换 Wi-Fi / 有线 / 热点后再验证系统 DNS。若系统恢复成路由器 DNS，重新启用 TUN 并确认恢复接管；不要仅凭 TUN 图标判断。
 
 macOS / Windows 对发往局域网路由器的 DNS 有接管限制。Clash Verge 在本机 TUN 开启时把系统 DNS 设为公网占位地址（本次实测为 `114.114.114.114`）；查询进入 TUN 后由内置 DNS 处理，**这个占位地址不是本配置的实际 DNS 上游**。因此仅在 `scutil --dns` 中看见公网 DNS 地址，不能证明泄漏；需要结合 Fake-IP 查询和物理网卡抓包判断。 [Mihomo 平台限制](https://wiki.metacubex.one/config/inbound/tun/#dns-hijack)
@@ -80,14 +82,14 @@ macOS / Windows 对发往局域网路由器的 DNS 有接管限制。Clash Verge
 2. 先保证生成的订阅确实带有本仓库的 `dns` 块：3x-ui v3.11.0+ 开启远程 DNS 导入；旧版需要在 Clash Mi 的自定义 YAML 覆写中加入本仓库 `dns` 块，或者在完整本地配置中替换该块。
 3. **核心设置 → DNS** 选择使用配置文件 / **不覆写**，避免应用默认 DNS 替换加密上游。不同版本名称可能为“内置-不覆写”；订阅链接也可添加 `overwrite=false`（已有查询参数时使用 `&overwrite=false`）。不要在未确认订阅含 DNS 时直接关闭所有默认覆写。
 4. **核心设置 → TUN** 单独选择 **覆写 → 启用**。DNS 不覆写与 TUN 启用是两个设置；Windows 可能需要管理员权限，iOS 使用系统 VPN。确认自动路由、严格路由与 UDP / TCP 53 接管；关闭应用 IPv6。iOS 不支持的桌面 TUN 字段由客户端处理，不能以粘贴桌面配置代替 VPN 开关。
-5. 若必须使用内置 DNS 覆写，按上表逐项填入全部字段；删除默认的 system、裸 IP、fallback、国内直连 policy 和 direct-nameserver。若界面无法表达完整策略，改用自定义 YAML。不要直接把 Clash Verge 的进程脚本粘入手机端。
+5. 若必须使用内置 DNS 覆写，按上表逐项填入全部字段；删除默认的 system、裸 IP、fallback 和旧 DNS policy，将 `direct-nameserver` 替换为上表国内 DoH。若界面无法表达完整策略，改用自定义 YAML。不要直接把 Clash Verge 的进程脚本粘入手机端。
 6. 连接后查看 **运行时配置**，确认 `proxy-server-nameserver` 未被覆写成 `127.0.0.1` 的自引用解析器，DNS policy 是正常域名到服务器的映射。Android 关闭系统“私人 DNS”，避免另开 DoT 路径；关闭按应用绕过 VPN 的例外。然后按下文检查 DNS 和 IPv6。
 
 以上依据 Clash Mi 的官方 FAQ、DNS 文档及源码；实际菜单随版本变化。Clash Mi 的内置 DNS 覆写包含多种明文和系统解析器，故本方案必须检查最终配置，而非默认值。手机端未在本次任务中实机验证。 [官方 FAQ：TUN、覆写、`overwrite=false`](https://github.com/KaringX/clashmi-docu/blob/main/guide/faq.md) · [官方 DNS 说明](https://github.com/KaringX/clashmi-docu/blob/main/wiki/dns.md) · [DNS 默认值与覆写源码](https://github.com/KaringX/clashmi/blob/main/lib/app/modules/clash_setting_manager.dart)
 
 ### Shadowrocket（小火箭）
 
-Shadowrocket 使用自己的 `.conf` 配置语法，不能假设导入 Mihomo YAML 时完整保留 DNS / TUN 语义。以下是 **DNS 合并片段**，不是含节点和分流的完整配置；在 **配置 → 当前启用配置 → 编辑纯文本** 中合并到已有 `[General]`，同名键替换，保留你自己的节点和规则。保存后选中该配置并重新连接 VPN。
+Shadowrocket 使用自己的 `.conf` 配置语法，不能假设导入 Mihomo YAML 时完整保留 DNS / TUN 语义。以下保留的是全部业务 DNS 经代理的独立方案，不包含上述 Mihomo 直连 CDN 优化。以下是 **DNS 合并片段**，不是含节点和分流的完整配置；在 **配置 → 当前启用配置 → 编辑纯文本** 中合并到已有 `[General]`，同名键替换，保留你自己的节点和规则。保存后选中该配置并重新连接 VPN。
 
 ```ini
 [General]
@@ -124,9 +126,9 @@ scutil --dns
 route -n get 8.8.8.8
 ```
 
-在 Clash 的 DNS 查询工具中用 `A`、`AAAA`、`TXT` 查询进行检查；`A` 的 Fake-IP 响应不一定触发真实上游，使用 `TXT` 或直连目标访问才能进一步验证真实 DoH。代理故障测试可在隔离测试配置中把上游策略指向 REJECT，未缓存的真实解析应失败；不要通过改成 system / DIRECT 来修复。
+在 Clash 的 DNS 查询工具中用 `A`、`AAAA`、`TXT` 查询进行检查；`A` 的 Fake-IP 响应不一定触发真实上游，使用 `TXT` 或直连目标访问才能进一步验证真实 DoH。代理故障测试可在隔离测试配置中把代理上游策略指向 REJECT，未缓存的代理／AI 真实解析应失败；直连出口仍使用国内 DoH，不应为代理查询增加 system 或 DIRECT 回退。
 
-用 [DNSLeakTest 扩展测试](https://www.dnsleaktest.com/) 和 [BrowserLeaks DNS](https://browserleaks.com/dns) 复查：业务查询预期为 Cloudflare / Google 或代理服务端实际使用的递归解析器，不应出现本地运营商 / 路由器递归服务。检测网站显示的 DNS 地址通常是递归服务器出口，国家不一定与代理 IP 相同；这些网站也不能替代本机抓包。特别测试代理域名、国内直连域名、AI 域名、切网重连和 IPv6。
+用 [DNSLeakTest 扩展测试](https://www.dnsleaktest.com/) 和 [BrowserLeaks DNS](https://browserleaks.com/dns) 复查：代理／AI 查询预期为 Cloudflare / Google 或代理服务端实际使用的递归解析器；直连网站的查询可以由阿里／腾讯 DoH 解析，不应出现未配置的本地运营商／路由器递归服务。检测网站显示的 DNS 地址通常是递归服务器出口，国家不一定与代理 IP 相同；这些网站也不能替代本机抓包。特别测试代理域名、国内直连域名、AI 域名、切网重连和 IPv6。
 
 有管理员权限时，在当前物理出口网卡抓包（先确认接口，例如 `en0`）：
 
@@ -140,11 +142,11 @@ sudo tcpdump -ni en0 '(udp port 53 or tcp port 53 or port 853)'
 - **IPv6：**DNS 不返回 AAAA 不会清空旧缓存或禁用系统 IPv6；若有全局 IPv6，必须验证 VPN 接管 IPv6，或在操作系统 / 路由器关闭 IPv6 后再声称无 IPv6 绕行。本次本机物理网卡仅有链路本地 IPv6，无 IPv6 默认路由；其他网络需重新检查。IPv6-only / NAT64 网络可能不适合本配置。
 - **内网与 CDN：**不使用系统 DNS 也意味着公司分域 DNS、NAS 的 `.lan` 名称可能失效；Fake-IP 排除只改变回答形式，不自动恢复内网解析。可在配置 `hosts` 明确映射固定地址，或为必要内网域名单独配置内网 DNS，并承认该域名会向内网解析器披露。局域网 mDNS（UDP 5353）不属于这里的公网递归 DNS。
 - **失效保护：**不设置明文回退只保护此内核管理的 DNS；代理关闭、TUN 崩溃、系统绕过 VPN、已有缓存、应用硬编码 IP、WebRTC / STUN 都不能据此得到全面保护。需要断网保护时使用平台支持的按需 VPN / 始终开启 VPN 与阻止非 VPN 连接，并实际测试；`strict-route` 不是通用系统 kill switch。
-- **信任边界：**DoH 保护到递归解析器之间的链路。递归服务商仍可看到查询；代理服务端也可能自行解析目标域名。节点引导 DoH 为明确的直连例外，不应与业务 DNS 混为一谈。
+- **信任边界：**DoH 保护到递归解析器之间的链路。递归服务商仍可看到查询；代理服务端也可能自行解析目标域名。直连业务和节点引导使用国内 DoH，解析器能看到这些域名及本机公网 IP；代理／AI 查询仍按对应策略使用代理 DoH。
 
 维护脚本时可运行 `node --test tests/dns-privacy.test.cjs`，检查清除旧 DNS 回退、TUN 开关保留、重复运行和缺失依赖的行为；变更 DNS 基线时需同步更新 YAML 与全局脚本，并用目标客户端内核校验最终配置。
 
-本次本机验证环境为 **Clash Verge 2.5.8 / Mihomo 1.19.32 / macOS**：内核配置校验、脚本 5 项测试通过；运行时 DNS 与仓库基线一致；本地与硬编码公网 DNS 的 UDP / TCP 查询均返回 Fake-IP，AAAA 无答案，普通域名及 AI 域名的 TXT 真实查询成功，直连和代理 HTTPS 访问正常。隔离内核阻断上游代理后，TXT 查询返回解析错误 / SERVFAIL，未转向可用的系统 DNS。本次没有管理员权限，未完成物理网卡抓包；未切换实际网络，手机端也未实机验证，不能将上述结果外推为所有路径均无泄漏。
+2026-11-30 的初始基线验证环境为 **Clash Verge 2.5.8 / Mihomo 1.19.32 / macOS**：内核配置校验、脚本 5 项测试通过；运行时 DNS 与仓库基线一致；本地与硬编码公网 DNS 的 UDP / TCP 查询均返回 Fake-IP，AAAA 无答案，普通域名及 AI 域名的 TXT 真实查询成功，直连和代理 HTTPS 访问正常。隔离内核阻断上游代理后，TXT 查询返回解析错误 / SERVFAIL，未转向可用的系统 DNS。本次没有管理员权限，未完成物理网卡抓包；未切换实际网络，手机端也未实机验证，不能将上述结果外推为所有路径均无泄漏。
 
 ## 来源与许可
 
