@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Based on Loyalsoldier/clash-rules. See README.md for credits and changes.
-# Clash rule source commit: cec50d048ba4efa76d12e7a994e96aa6649b5cd4
-# GeoSite source commit: 6e88c4f8b651f10fafb784ad8fbd0dc3a2d3e425
+# Clash rule source commit: 51d807f1c22119a1e2880f49a30ba8f75bd850c0
+# GeoSite source commit: e7a03d6973b7907f51f2cc1659cced4e72d8a942
 
 # DNS privacy baseline. 3x-ui remote templates need subClashRemoteDNS enabled.
 # TUN / IPv6 must also be checked in the client's effective configuration.
@@ -338,9 +338,11 @@ rule-providers:
       - "DOMAIN,webchannel-alkalimakersuite-pa.clients6.google.com"
       - "DOMAIN-REGEX,^chatgpt-async-webps-prod-\\S+-\\d+\\.webpubsub\\.azure\\.com$"
       - "DOMAIN-SUFFIX,agentclientprotocol.com"
+      - "DOMAIN-SUFFIX,ai.meta.com"
       - "DOMAIN-SUFFIX,ai.studio"
       - "DOMAIN-SUFFIX,aicode.googleapis.com"
       - "DOMAIN-SUFFIX,aida.googleapis.com"
+      - "DOMAIN-SUFFIX,aidemos.meta.com"
       - "DOMAIN-SUFFIX,aisandbox-pa.googleapis.com"
       - "DOMAIN-SUFFIX,aistudio.google.com"
       - "DOMAIN-SUFFIX,ant.dev"
@@ -453,6 +455,7 @@ rule-providers:
       - "DOMAIN-SUFFIX,labstailwind.pa.googleapis.com"
       - "DOMAIN-SUFFIX,langchain.com"
       - "DOMAIN-SUFFIX,liveperson.net"
+      - "DOMAIN-SUFFIX,llama.com"
       - "DOMAIN-SUFFIX,lmstudio.ai"
       - "DOMAIN-SUFFIX,lovart.ai"
       - "DOMAIN-SUFFIX,lpsnmedia.net"
@@ -513,6 +516,7 @@ rule-providers:
       - "DOMAIN-SUFFIX,tripo3d.ai"
       - "DOMAIN-SUFFIX,turn.livekit.cloud"
       - "DOMAIN-SUFFIX,typesafe.ai"
+      - "DOMAIN-SUFFIX,vibes.ai"
       - "DOMAIN-SUFFIX,windsurf.build"
       - "DOMAIN-SUFFIX,windsurf.com"
       - "DOMAIN-SUFFIX,x.ai"
