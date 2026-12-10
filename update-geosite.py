@@ -4,8 +4,8 @@
 """根据 Loyalsoldier GeoSite 和第三方 AI 清单生成 Mihomo 规则。
 
 海外 AI 规则以 GeoSite 的 category-ai-!cn 为基础，补充第三方域名，过滤国产 AI 后去重，
-输出到 ruleset/overseas-ai.yaml。默认还刷新 mihomo.yaml 中的 Anthropic、NTP 和 Apple Music
-内联分类。手动运行时可加 --ai-only，仅重生成独立的海外 AI 文件。
+输出到 ruleset/overseas-ai.yaml。默认还刷新 mihomo.yaml 中的 Anthropic、NTP、Apple Music
+及现有的 AI 内联分类。手动运行时可加 --ai-only，仅重生成独立的海外 AI 文件。
 """
 
 import argparse
@@ -302,7 +302,8 @@ def main():
     )
     if marker_count != 1:
         parser.error("missing or duplicate source commit marker")
-    for name in INLINE_CATEGORIES:
+    inline_categories = CATEGORIES if f"      # BEGIN GENERATED {AI_CATEGORY}\n" in config else INLINE_CATEGORIES
+    for name in inline_categories:
         marker = re.escape(name)
         body = "\n".join(f"      - {json.dumps(rule, ensure_ascii=False)}" for rule in categories[name])
         config, marker_count = re.subn(
@@ -315,7 +316,7 @@ def main():
             parser.error(f"missing or duplicate YAML markers for {name}")
     AI_CONFIG.write_text(generate_ai_config(categories, args.commit), encoding="utf-8")
     CONFIG.write_text(config, encoding="utf-8")
-    print(", ".join(f"{name}: {len(categories[name])}" for name in INLINE_CATEGORIES))
+    print(", ".join(f"{name}: {len(categories[name])}" for name in inline_categories))
 
 
 if __name__ == "__main__":
