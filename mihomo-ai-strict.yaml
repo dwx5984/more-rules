@@ -74,11 +74,6 @@ proxy-groups:
     timeout: 3000
     lazy: false
     icon: https://raw.githubusercontent.com/Koolson/Qure/b16b260625f873266f6a6a9b88710132774997b8/IconSet/Color/Proxy.png
-  - name: GLOBAL
-    type: select
-    # Global mode uses the same fail-closed proxy group as MATCH.
-    proxies: [PROXY]
-    empty-fallback: REJECT
   - name: 苹果服务
     type: select
     proxies: [DIRECT, PROXY]
