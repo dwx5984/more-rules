@@ -4,8 +4,9 @@
 # GeoSite source commit: be8a54c2041b6a53f9465f7f89e7da276c1ada5d
 
 # 3x-ui remote Clash / Mihomo routing. The panel supplies the subscription nodes.
-# Strict order: overseas AI, existing direct routes, then the proxy group.
+# Strict order: macOS AI processes, overseas AI domains, service and direct rules, then the proxy group.
 mode: rule
+find-process-mode: strict
 
 # DNS privacy baseline. 3x-ui remote templates need subClashRemoteDNS enabled.
 # TUN / IPv6 must also be checked in the client's effective configuration.
@@ -74,12 +75,89 @@ proxy-groups:
     timeout: 3000
     lazy: false
     icon: https://raw.githubusercontent.com/Koolson/Qure/b16b260625f873266f6a6a9b88710132774997b8/IconSet/Color/Proxy.png
+  - name: AI服务
+    type: select
+    proxies: [PROXY]
+    icon: https://raw.githubusercontent.com/Koolson/Qure/b16b260625f873266f6a6a9b88710132774997b8/IconSet/Color/AI.png
   - name: 苹果服务
     type: select
     proxies: [DIRECT, PROXY]
     icon: https://raw.githubusercontent.com/Koolson/Qure/b16b260625f873266f6a6a9b88710132774997b8/IconSet/Color/Apple.png
 
 rule-providers:
+  mac-ai-processes:
+    type: inline
+    behavior: classical
+    payload:
+      # PROCESS-NAME 匹配可执行文件名。应用包路径覆盖 Contents 下实际发起连接的主进程和助手。
+      # ChatGPT，包括随应用打包的 Codex、渲染进程和网络助手。
+      - PROCESS-NAME,ChatGPT
+      - 'PROCESS-PATH-WILDCARD,*/ChatGPT.app/Contents/*'
+
+      # Codex，包括独立客户端、命令行、电脑操作组件及其应用包内的助手。
+      - PROCESS-NAME,codex
+      - PROCESS-NAME,codex-code-mode-host
+      - 'PROCESS-PATH-WILDCARD,*/Codex.app/Contents/*'
+      - 'PROCESS-PATH-WILDCARD,*/CodexCLI.app/Contents/*'
+      - 'PROCESS-PATH-WILDCARD,*/Codex Computer Use.app/Contents/*'
+      # 包外的 Codex 运行时和 Chrome 扩展宿主，只匹配各自的安装目录。
+      - 'PROCESS-PATH-WILDCARD,*/Library/Application Support/Codex/*'
+      - 'PROCESS-PATH-WILDCARD,*/.codex/plugins/cache/openai-bundled/chrome/*/extension-host/*'
+
+      # Claude，包括桌面应用、Electron 助手、iOS 模拟器助手和独立安装的 Claude Code。
+      - PROCESS-NAME,Claude
+      - PROCESS-NAME,claude-ios-sim
+      - 'PROCESS-PATH-WILDCARD,*/Claude.app/Contents/*'
+      - 'PROCESS-PATH-WILDCARD,*/Library/Application Support/Claude/*'
+      - 'PROCESS-PATH-WILDCARD,*/.local/share/claude/versions/*'
+
+      # Gemini。覆盖 Gemini 和 Google Gemini 的主进程名及应用包内程序。
+      - PROCESS-NAME,Gemini
+      - PROCESS-NAME,Google Gemini
+      - 'PROCESS-PATH-WILDCARD,*/Gemini.app/Contents/*'
+      - 'PROCESS-PATH-WILDCARD,*/Google Gemini.app/Contents/*'
+
+      # Antigravity，包括桌面应用、独立 IDE、命令行 agy 和用户目录内的运行时。
+      - PROCESS-NAME,Antigravity
+      - PROCESS-NAME,Google Antigravity
+      - PROCESS-NAME,Antigravity IDE
+      - PROCESS-NAME,Google Antigravity IDE
+      - PROCESS-NAME,agy
+      - 'PROCESS-PATH-WILDCARD,*/Antigravity.app/Contents/*'
+      - 'PROCESS-PATH-WILDCARD,*/Google Antigravity.app/Contents/*'
+      - 'PROCESS-PATH-WILDCARD,*/Antigravity IDE.app/Contents/*'
+      - 'PROCESS-PATH-WILDCARD,*/Google Antigravity IDE.app/Contents/*'
+      - 'PROCESS-PATH-WILDCARD,*/.gemini/antigravity/*'
+
+      # Meta Muse。应用包路径也覆盖 Endo 开头的内置助手。
+      - PROCESS-NAME,Muse
+      - 'PROCESS-PATH-WILDCARD,*/Muse.app/Contents/*'
+
+      # Grok 和 Grok Build。匹配同名可执行文件和桌面应用包内程序。
+      - PROCESS-NAME,Grok
+      - PROCESS-NAME,Grok Build
+      - 'PROCESS-PATH-WILDCARD,*/Grok.app/Contents/*'
+      - 'PROCESS-PATH-WILDCARD,*/Grok Build.app/Contents/*'
+
+      # Perplexity。匹配主进程和应用包内助手。
+      - PROCESS-NAME,Perplexity
+      - 'PROCESS-PATH-WILDCARD,*/Perplexity.app/Contents/*'
+
+      # Cursor。应用包路径同时覆盖编辑器内置的 Electron 助手。
+      - PROCESS-NAME,Cursor
+      - 'PROCESS-PATH-WILDCARD,*/Cursor.app/Contents/*'
+
+      # Windsurf。匹配主进程和应用包内助手。
+      - PROCESS-NAME,Windsurf
+      - 'PROCESS-PATH-WILDCARD,*/Windsurf.app/Contents/*'
+
+      # OpenCode。匹配命令行可执行文件和桌面应用包内程序。
+      - PROCESS-NAME,OpenCode
+      - 'PROCESS-PATH-WILDCARD,*/OpenCode.app/Contents/*'
+
+      # Kiro。匹配主进程和应用包内助手。
+      - PROCESS-NAME,Kiro
+      - 'PROCESS-PATH-WILDCARD,*/Kiro.app/Contents/*'
   overseas-ai:
     type: http
     behavior: classical
@@ -149,6 +227,11 @@ rule-providers:
     interval: 86400
 
 rules:
+  # AI 应用的进程优先于所有域名、IP 和直连规则。
+  - RULE-SET,mac-ai-processes,AI服务
+  # 节点不支持 UDP 时，Mihomo 会跳过上一条；这里拒绝同一批进程的流量，防止落入后续直连规则。
+  - RULE-SET,mac-ai-processes,REJECT
+
   - RULE-SET,overseas-ai,PROXY
 
   - DOMAIN-SUFFIX,apple.com,苹果服务
