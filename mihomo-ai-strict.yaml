@@ -1,0 +1,476 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Based on Loyalsoldier/clash-rules. See README.md for credits and changes.
+# Clash rule source commit: 8f4627da1f126c33d61a63061cac5b01af728ba5
+# GeoSite source commit: be8a54c2041b6a53f9465f7f89e7da276c1ada5d
+
+# 3x-ui remote Clash / Mihomo routing. The panel supplies the subscription nodes.
+# Strict order: overseas AI, existing direct routes, then the proxy group.
+mode: rule
+
+# DNS privacy baseline. 3x-ui remote templates need subClashRemoteDNS enabled.
+# TUN / IPv6 must also be checked in the client's effective configuration.
+ipv6: false
+tun:
+  enable: true
+  stack: gvisor
+  auto-route: true
+  auto-detect-interface: true
+  strict-route: true
+  dns-hijack:
+    - any:53
+    - tcp://any:53
+
+dns:
+  enable: true
+  listen: 127.0.0.1:1053
+  ipv6: false
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter-mode: blacklist
+  fake-ip-filter:
+    - localhost
+    - +.localhost
+    - +.lan
+    - +.local
+    - +.home.arpa
+    - localhost.ptlogin2.qq.com
+    - +.msftncsi.com
+    - +.msftconnecttest.com
+  use-hosts: true
+  use-system-hosts: false
+  prefer-h3: false
+  respect-rules: true
+  # IP-literal DoH avoids a plaintext lookup of the resolver itself.
+  # Bootstrap and DIRECT destinations use domestic encrypted resolvers.
+  default-nameserver:
+    - https://223.5.5.5/dns-query#DIRECT
+    - https://1.12.12.12/dns-query#DIRECT
+  proxy-server-nameserver:
+    - https://223.5.5.5/dns-query#DIRECT
+    - https://1.12.12.12/dns-query#DIRECT
+  # Default lookups go through PROXY; DIRECT exits re-resolve locally.
+  # No system / DHCP / plaintext fallback.
+  nameserver:
+    - https://1.1.1.1/dns-query#PROXY
+    - https://8.8.8.8/dns-query#PROXY
+  # Preserve local CDN scheduling for direct destinations.
+  direct-nameserver:
+    - https://223.5.5.5/dns-query#DIRECT
+    - https://1.12.12.12/dns-query#DIRECT
+  fallback: []
+
+proxy-groups:
+  - name: PROXY
+    type: fallback
+    # Mihomo selects the first entry when every health check fails.
+    # REJECT fails the check itself, so healthy nodes are still preferred.
+    proxies: [REJECT]
+    include-all-proxies: true
+    exclude-type: Direct|Compatible|Pass|PassRule|Dns
+    empty-fallback: REJECT
+    url: https://www.gstatic.com/generate_204
+    expected-status: 204
+    interval: 60
+    timeout: 3000
+    lazy: false
+    icon: https://raw.githubusercontent.com/Koolson/Qure/b16b260625f873266f6a6a9b88710132774997b8/IconSet/Color/Proxy.png
+
+rule-providers:
+  # Cached or embedded rules cover startup when the provider cannot be downloaded.
+  # Supplemental sources used for the embedded payload:
+  # https://raw.githubusercontent.com/Accademia/Additional_Rule_For_Clash/HEAD/Gemini/Gemini.yaml
+  # https://raw.githubusercontent.com/E-R-Butch/ACL4SSR-Redux/HEAD/Rules/Ruleset/Active/Grok.list
+  # https://raw.githubusercontent.com/F5GO/F5GO-Mihomo-stuff/HEAD/domains-list/google_ai.yaml
+  # https://raw.githubusercontent.com/QuixoticHeart/rule-set/ruleset/meta/ai.list
+  # https://raw.githubusercontent.com/RanFR/Rules/HEAD/Clash/AI.yaml
+  # https://raw.githubusercontent.com/Sor85/claude-ruleset/HEAD/clash/claude.list
+  # https://raw.githubusercontent.com/TannayeJ/ai-vendor-rules/HEAD/generated/clash/all-ai-global.yaml
+  # https://raw.githubusercontent.com/VPSDance/ai-proxy-rules/HEAD/rules/clash/global.yaml
+  # https://raw.githubusercontent.com/finalSddd/ai-proxy-rules/HEAD/rules/clash/ai-all.yaml
+  # https://raw.githubusercontent.com/ma-wenqian/ai-proxy-rules/HEAD/Clash/ai-proxy.yaml
+  # https://raw.githubusercontent.com/openxbond/rules/HEAD/clash-yaml/AI.yaml
+  # https://raw.githubusercontent.com/storevip/Quantumult-X-Rules/HEAD/AI-Clash.yaml
+  # https://raw.githubusercontent.com/styrigx/mihomo-rules/release/geosite/ai.yaml
+  # https://raw.githubusercontent.com/wenjinliuu/Lane/HEAD/dist/clash-verge-rev/rules/ai.list
+  # https://raw.githubusercontent.com/zfdang/clash-ruleset-ai-providers/HEAD/rules/ai-providers.yaml
+  overseas-ai:
+    type: http
+    behavior: classical
+    format: yaml
+    path: ./ruleset/mihomo-ai-strict-overseas-ai.yaml
+    url: https://raw.githubusercontent.com/dwx5984/more-rules/refs/heads/main/ruleset/overseas-ai.yaml
+    proxy: PROXY
+    interval: 3600
+    payload:
+      - "DOMAIN,ai.azure.com"
+      - "DOMAIN,aiplatform.googleapis.com"
+      - "DOMAIN,alkalicore-pa.clients6.google.com"
+      - "DOMAIN,alkalimakersuite-pa.clients6.google.com"
+      - "DOMAIN,anthropic-com.ghost.io"
+      - "DOMAIN,anthropic.com.cdn.cloudflare.net"
+      - "DOMAIN,antigravity-pa.googleapis.com"
+      - "DOMAIN,antigravity.google.com"
+      - "DOMAIN,antigravity.googleapis.com"
+      - "DOMAIN,appsgenaiserver-pa.clients.google.com"
+      - "DOMAIN,appsgenaiserver-pa.clients6.google.com"
+      - "DOMAIN,appsgenaiserver-pa.googleapis.com"
+      - "DOMAIN,browser-intake-datadoghq.com"
+      - "DOMAIN,browser-intake-us5-datadoghq.com"
+      - "DOMAIN,cdn.growthbook.io"
+      - "DOMAIN,cdn.usefathom.com"
+      - "DOMAIN,cloudaicompanion.googleapis.com"
+      - "DOMAIN,cloudcode-pa.googleapis.com"
+      - "DOMAIN,copilot-proxy.githubusercontent.com"
+      - "DOMAIN,copilot-telemetry-service.githubusercontent.com"
+      - "DOMAIN,copilot-telemetry.githubusercontent.com"
+      - "DOMAIN,copilot-workspace.githubnext.com"
+      - "DOMAIN,copilotprodattachments.blob.core.windows.net"
+      - "DOMAIN,daily-cloudcode-pa.googleapis.com"
+      - "DOMAIN,daily-cloudcode-pa.sandbox.googleapis.com"
+      - "DOMAIN,geminiweb-pa.clients.google.com"
+      - "DOMAIN,geminiweb-pa.clients6.google.com"
+      - "DOMAIN,http-intake.logs.us5.datadoghq.com"
+      - "DOMAIN,idetoolkits.amazonwebservices.com"
+      - "DOMAIN,notebooklm-pa.googleapis.com"
+      - "DOMAIN,notebooklm.googleapis.com"
+      - "DOMAIN,o1158394.ingest.us.sentry.io"
+      - "DOMAIN,o207216.ingest.sentry.io"
+      - "DOMAIN,o207216.ingest.us.sentry.io"
+      - "DOMAIN,o33249.ingest.sentry.io"
+      - "DOMAIN,o33249.ingest.us.sentry.io"
+      - "DOMAIN,openai-api.arkoselabs.com"
+      - "DOMAIN,openai.qualtrics.com"
+      - "DOMAIN,openaiapi-site.azureedge.net"
+      - "DOMAIN,openaiassets.blob.core.windows.net"
+      - "DOMAIN,openaicom-api-bdcpf8c6d2e9atf6.z01.azurefd.net"
+      - "DOMAIN,openaicom.imgix.net"
+      - "DOMAIN,openaicomproductionae4b.blob.core.windows.net"
+      - "DOMAIN,origin-tracker.githubusercontent.com"
+      - "DOMAIN,ppl-ai-file-upload.s3.amazonaws.com"
+      - "DOMAIN,pplx-res.cloudinary.com"
+      - "DOMAIN,production-copilot-host-westus.webpubsub.azure.com"
+      - "DOMAIN,production-openaicom-storage.azureedge.net"
+      - "DOMAIN,q-developer-integration.us-east-1.api.aws"
+      - "DOMAIN,rum.browser-intake-datadoghq.com"
+      - "DOMAIN,servd-anthropic-website.b-cdn.net"
+      - "DOMAIN,webchannel-alkalimakersuite-pa.clients6.google.com"
+      - "DOMAIN-REGEX,^chatgpt-async-webps-prod-\\S+-\\d+\\.webpubsub\\.azure\\.com$"
+      - "DOMAIN-SUFFIX,agentclientprotocol.com"
+      - "DOMAIN-SUFFIX,ai.com"
+      - "DOMAIN-SUFFIX,ai.google.dev"
+      - "DOMAIN-SUFFIX,ai.meta.com"
+      - "DOMAIN-SUFFIX,ai.studio"
+      - "DOMAIN-SUFFIX,aicode.googleapis.com"
+      - "DOMAIN-SUFFIX,aida.googleapis.com"
+      - "DOMAIN-SUFFIX,aidemos.meta.com"
+      - "DOMAIN-SUFFIX,aisandbox-pa.googleapis.com"
+      - "DOMAIN-SUFFIX,aistudio.google.com"
+      - "DOMAIN-SUFFIX,ampcode.com"
+      - "DOMAIN-SUFFIX,ampworkers.com"
+      - "DOMAIN-SUFFIX,ant.dev"
+      - "DOMAIN-SUFFIX,anthropic.com"
+      - "DOMAIN-SUFFIX,anthropic.team"
+      - "DOMAIN-SUFFIX,antigravity-unleash.goog"
+      - "DOMAIN-SUFFIX,antigravity.google"
+      - "DOMAIN-SUFFIX,antspace.dev"
+      - "DOMAIN-SUFFIX,anythingllm.com"
+      - "DOMAIN-SUFFIX,arena.ai"
+      - "DOMAIN-SUFFIX,artificialanalysis.ai"
+      - "DOMAIN-SUFFIX,atmeta.com"
+      - "DOMAIN-SUFFIX,augmentcode.com"
+      - "DOMAIN-SUFFIX,bard.google.com"
+      - "DOMAIN-SUFFIX,bfl.ai"
+      - "DOMAIN-SUFFIX,bing-shopping.microsoft-falcon.io"
+      - "DOMAIN-SUFFIX,bolt.new"
+      - "DOMAIN-SUFFIX,cerebras.ai"
+      - "DOMAIN-SUFFIX,character.ai"
+      - "DOMAIN-SUFFIX,chat.com"
+      - "DOMAIN-SUFFIX,chatbotclaude.com"
+      - "DOMAIN-SUFFIX,chatgpt.com"
+      - "DOMAIN-SUFFIX,chatgpt.livekit.cloud"
+      - "DOMAIN-SUFFIX,chatgpt.site"
+      - "DOMAIN-SUFFIX,chutes.ai"
+      - "DOMAIN-SUFFIX,civitai.com"
+      - "DOMAIN-SUFFIX,clau.de"
+      - "DOMAIN-SUFFIX,claude.ai"
+      - "DOMAIN-SUFFIX,claude.app"
+      - "DOMAIN-SUFFIX,claude.com"
+      - "DOMAIN-SUFFIX,claude.dev"
+      - "DOMAIN-SUFFIX,claude.new"
+      - "DOMAIN-SUFFIX,claude.site"
+      - "DOMAIN-SUFFIX,claudeacademy.com"
+      - "DOMAIN-SUFFIX,claudemcpclient.com"
+      - "DOMAIN-SUFFIX,claudemcpcontent.com"
+      - "DOMAIN-SUFFIX,claudepages.dev"
+      - "DOMAIN-SUFFIX,claudestudio.com"
+      - "DOMAIN-SUFFIX,claudeusercontent.com"
+      - "DOMAIN-SUFFIX,clawhub.ai"
+      - "DOMAIN-SUFFIX,client-api.arkoselabs.com"
+      - "DOMAIN-SUFFIX,cline.bot"
+      - "DOMAIN-SUFFIX,clipdrop.co"
+      - "DOMAIN-SUFFIX,codeium.com"
+      - "DOMAIN-SUFFIX,codeiumdata.com"
+      - "DOMAIN-SUFFIX,coderabbit.ai"
+      - "DOMAIN-SUFFIX,coderabbit.gallery.vsassets.io"
+      - "DOMAIN-SUFFIX,cody.dev"
+      - "DOMAIN-SUFFIX,cohere.ai"
+      - "DOMAIN-SUFFIX,cohere.com"
+      - "DOMAIN-SUFFIX,comfy.org"
+      - "DOMAIN-SUFFIX,comfyci.org"
+      - "DOMAIN-SUFFIX,comfyregistry.org"
+      - "DOMAIN-SUFFIX,commandcode.ai"
+      - "DOMAIN-SUFFIX,console.aws.a2z.com"
+      - "DOMAIN-SUFFIX,context7.com"
+      - "DOMAIN-SUFFIX,continue.dev"
+      - "DOMAIN-SUFFIX,copilot-stg.com"
+      - "DOMAIN-SUFFIX,copilot.cloud.microsoft"
+      - "DOMAIN-SUFFIX,copilot.com"
+      - "DOMAIN-SUFFIX,copilot.microsoft.com"
+      - "DOMAIN-SUFFIX,crewai.com"
+      - "DOMAIN-SUFFIX,crixet.com"
+      - "DOMAIN-SUFFIX,csp.withgoogle.com"
+      - "DOMAIN-SUFFIX,cursor-cdn.com"
+      - "DOMAIN-SUFFIX,cursor.com"
+      - "DOMAIN-SUFFIX,cursor.sh"
+      - "DOMAIN-SUFFIX,cursorapi.com"
+      - "DOMAIN-SUFFIX,cursorvm.com"
+      - "DOMAIN-SUFFIX,deepinfra.com"
+      - "DOMAIN-SUFFIX,deepmind.com"
+      - "DOMAIN-SUFFIX,deepmind.google"
+      - "DOMAIN-SUFFIX,deepwiki.com"
+      - "DOMAIN-SUFFIX,deepwiki.org"
+      - "DOMAIN-SUFFIX,descript.com"
+      - "DOMAIN-SUFFIX,devin.ai"
+      - "DOMAIN-SUFFIX,diabrowser.com"
+      - "DOMAIN-SUFFIX,diabrowser.engineering"
+      - "DOMAIN-SUFFIX,dreamgen.com"
+      - "DOMAIN-SUFFIX,duck.ai"
+      - "DOMAIN-SUFFIX,eigent.ai"
+      - "DOMAIN-SUFFIX,elevenlabs.com"
+      - "DOMAIN-SUFFIX,elevenlabs.io"
+      - "DOMAIN-SUFFIX,elevenlabsusercontent.com"
+      - "DOMAIN-SUFFIX,envato-static.com"
+      - "DOMAIN-SUFFIX,envato.com"
+      - "DOMAIN-SUFFIX,envatousercontent.com"
+      - "DOMAIN-SUFFIX,factory.ai"
+      - "DOMAIN-SUFFIX,featuregates.org"
+      - "DOMAIN-SUFFIX,firefly.adobe.com"
+      - "DOMAIN-SUFFIX,firefly.adobe.io"
+      - "DOMAIN-SUFFIX,fireworks.ai"
+      - "DOMAIN-SUFFIX,flow.google"
+      - "DOMAIN-SUFFIX,flow.google.com"
+      - "DOMAIN-SUFFIX,g.ai"
+      - "DOMAIN-SUFFIX,gamma.app"
+      - "DOMAIN-SUFFIX,gateway.ai.cloudflare.com"
+      - "DOMAIN-SUFFIX,geller-pa.googleapis.com"
+      - "DOMAIN-SUFFIX,gemini.google"
+      - "DOMAIN-SUFFIX,gemini.google.com"
+      - "DOMAIN-SUFFIX,gemini.gstatic.com"
+      - "DOMAIN-SUFFIX,gemma.ai"
+      - "DOMAIN-SUFFIX,generativeai.google"
+      - "DOMAIN-SUFFIX,generativelanguage.googleapis.com"
+      - "DOMAIN-SUFFIX,genspark.ai"
+      - "DOMAIN-SUFFIX,githubcopilot.com"
+      - "DOMAIN-SUFFIX,grammarly.com"
+      - "DOMAIN-SUFFIX,grazie.ai"
+      - "DOMAIN-SUFFIX,grazie.aws.intellij.net"
+      - "DOMAIN-SUFFIX,grok.com"
+      - "DOMAIN-SUFFIX,grok.x.com"
+      - "DOMAIN-SUFFIX,grokbot.com"
+      - "DOMAIN-SUFFIX,grokipedia.com"
+      - "DOMAIN-SUFFIX,grokusercontent.com"
+      - "DOMAIN-SUFFIX,groq.com"
+      - "DOMAIN-SUFFIX,h2o.ai"
+      - "DOMAIN-SUFFIX,hark.com"
+      - "DOMAIN-SUFFIX,hf.co"
+      - "DOMAIN-SUFFIX,hf.space"
+      - "DOMAIN-SUFFIX,host.livekit.cloud"
+      - "DOMAIN-SUFFIX,huggingface.co"
+      - "DOMAIN-SUFFIX,ideogram.ai"
+      - "DOMAIN-SUFFIX,inflection.ai"
+      - "DOMAIN-SUFFIX,interface.feedback"
+      - "DOMAIN-SUFFIX,jasper.ai"
+      - "DOMAIN-SUFFIX,jetbrains.ai"
+      - "DOMAIN-SUFFIX,jules.google"
+      - "DOMAIN-SUFFIX,jules.google.com"
+      - "DOMAIN-SUFFIX,kilo.ai"
+      - "DOMAIN-SUFFIX,kilo.codes"
+      - "DOMAIN-SUFFIX,kiro.dev"
+      - "DOMAIN-SUFFIX,labs.google"
+      - "DOMAIN-SUFFIX,labs.google.com"
+      - "DOMAIN-SUFFIX,labstailwind.pa.googleapis.com"
+      - "DOMAIN-SUFFIX,langchain.com"
+      - "DOMAIN-SUFFIX,leonardo.ai"
+      - "DOMAIN-SUFFIX,liveperson.net"
+      - "DOMAIN-SUFFIX,llama.com"
+      - "DOMAIN-SUFFIX,llamameta.net"
+      - "DOMAIN-SUFFIX,lmarena.ai"
+      - "DOMAIN-SUFFIX,lmstudio.ai"
+      - "DOMAIN-SUFFIX,lovable.app"
+      - "DOMAIN-SUFFIX,lovable.dev"
+      - "DOMAIN-SUFFIX,lpsnmedia.net"
+      - "DOMAIN-SUFFIX,lumalabs.ai"
+      - "DOMAIN-SUFFIX,magnific.com"
+      - "DOMAIN-SUFFIX,makersuite.google.com"
+      - "DOMAIN-SUFFIX,mcpservertest.online"
+      - "DOMAIN-SUFFIX,meta.ai"
+      - "DOMAIN-SUFFIX,metaaiusercontent.com"
+      - "DOMAIN-SUFFIX,metaaivm.com"
+      - "DOMAIN-SUFFIX,midjourney.com"
+      - "DOMAIN-SUFFIX,mistral.ai"
+      - "DOMAIN-SUFFIX,modelcontextprotocol.org"
+      - "DOMAIN-SUFFIX,mozilla.ai"
+      - "DOMAIN-SUFFIX,muse.ai"
+      - "DOMAIN-SUFFIX,muthos.com"
+      - "DOMAIN-SUFFIX,notebook.google"
+      - "DOMAIN-SUFFIX,notebook.google.com"
+      - "DOMAIN-SUFFIX,notebooklm.google"
+      - "DOMAIN-SUFFIX,notebooklm.google.com"
+      - "DOMAIN-SUFFIX,notegpt.io"
+      - "DOMAIN-SUFFIX,nousresearch.com"
+      - "DOMAIN-SUFFIX,novelai.net"
+      - "DOMAIN-SUFFIX,novita.ai"
+      - "DOMAIN-SUFFIX,oaistatic.com"
+      - "DOMAIN-SUFFIX,oaistatsig.com"
+      - "DOMAIN-SUFFIX,oaiusercontent.com"
+      - "DOMAIN-SUFFIX,ollama.com"
+      - "DOMAIN-SUFFIX,opal.google"
+      - "DOMAIN-SUFFIX,opal.google.com"
+      - "DOMAIN-SUFFIX,openai.com"
+      - "DOMAIN-SUFFIX,openai.com.cdn.cloudflare.net"
+      - "DOMAIN-SUFFIX,openai.org"
+      - "DOMAIN-SUFFIX,openaimerge.com"
+      - "DOMAIN-SUFFIX,openart.ai"
+      - "DOMAIN-SUFFIX,openclaw.ai"
+      - "DOMAIN-SUFFIX,opencode.ai"
+      - "DOMAIN-SUFFIX,openrouter.ai"
+      - "DOMAIN-SUFFIX,openspec.dev"
+      - "DOMAIN-SUFFIX,otter.ai"
+      - "DOMAIN-SUFFIX,oystermercury.top"
+      - "DOMAIN-SUFFIX,perplexity.ai"
+      - "DOMAIN-SUFFIX,perplexity.com"
+      - "DOMAIN-SUFFIX,phind.com"
+      - "DOMAIN-SUFFIX,pi.ai"
+      - "DOMAIN-SUFFIX,pika.art"
+      - "DOMAIN-SUFFIX,plannotator.ai"
+      - "DOMAIN-SUFFIX,poe.com"
+      - "DOMAIN-SUFFIX,poecdn.net"
+      - "DOMAIN-SUFFIX,pplx.ai"
+      - "DOMAIN-SUFFIX,proactivebackend-pa.googleapis.com"
+      - "DOMAIN-SUFFIX,recraft.ai"
+      - "DOMAIN-SUFFIX,repl.co"
+      - "DOMAIN-SUFFIX,repl.it"
+      - "DOMAIN-SUFFIX,replicate.com"
+      - "DOMAIN-SUFFIX,replicate.delivery"
+      - "DOMAIN-SUFFIX,replit.app"
+      - "DOMAIN-SUFFIX,replit.com"
+      - "DOMAIN-SUFFIX,replit.dev"
+      - "DOMAIN-SUFFIX,robinfrontend-pa.googleapis.com"
+      - "DOMAIN-SUFFIX,runway.com"
+      - "DOMAIN-SUFFIX,runwayml.com"
+      - "DOMAIN-SUFFIX,searchgpt.com"
+      - "DOMAIN-SUFFIX,sider.ai"
+      - "DOMAIN-SUFFIX,sillylittleguy.org"
+      - "DOMAIN-SUFFIX,sora.com"
+      - "DOMAIN-SUFFIX,sourcegraph.com"
+      - "DOMAIN-SUFFIX,spacexsi.com"
+      - "DOMAIN-SUFFIX,spicywriter.com"
+      - "DOMAIN-SUFFIX,stability.ai"
+      - "DOMAIN-SUFFIX,stitch.withgoogle.com"
+      - "DOMAIN-SUFFIX,suno.ai"
+      - "DOMAIN-SUFFIX,suno.com"
+      - "DOMAIN-SUFFIX,synthesia.io"
+      - "DOMAIN-SUFFIX,syntx.ai"
+      - "DOMAIN-SUFFIX,tabnine.com"
+      - "DOMAIN-SUFFIX,talkai.info"
+      - "DOMAIN-SUFFIX,themeforest.net"
+      - "DOMAIN-SUFFIX,together.ai"
+      - "DOMAIN-SUFFIX,together.xyz"
+      - "DOMAIN-SUFFIX,turn.livekit.cloud"
+      - "DOMAIN-SUFFIX,typesafe.ai"
+      - "DOMAIN-SUFFIX,udio.com"
+      - "DOMAIN-SUFFIX,v0.app"
+      - "DOMAIN-SUFFIX,v0.dev"
+      - "DOMAIN-SUFFIX,vibes.ai"
+      - "DOMAIN-SUFFIX,windsurf.build"
+      - "DOMAIN-SUFFIX,windsurf.com"
+      - "DOMAIN-SUFFIX,x.ai"
+      - "DOMAIN-SUFFIX,you.com"
+      - "DOMAIN-SUFFIX,zed.dev"
+  applications:
+    type: http
+    behavior: classical
+    path: ./ruleset/loyalsoldier-applications.yaml
+    url: https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/applications.txt
+    interval: 86400
+  private:
+    type: http
+    behavior: domain
+    path: ./ruleset/loyalsoldier-private.yaml
+    url: https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/private.txt
+    interval: 86400
+  icloud:
+    type: http
+    behavior: domain
+    path: ./ruleset/loyalsoldier-icloud.yaml
+    url: https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/icloud.txt
+    interval: 86400
+  apple:
+    type: http
+    behavior: domain
+    path: ./ruleset/loyalsoldier-apple.yaml
+    url: https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/apple.txt
+    interval: 86400
+  apple-music:
+    type: inline
+    behavior: classical
+    payload:
+      # BEGIN GENERATED apple-music
+      - "DOMAIN-SUFFIX,applemusic.berlin"
+      - "DOMAIN-SUFFIX,applemusic.co"
+      - "DOMAIN-SUFFIX,applemusic.com"
+      - "DOMAIN-SUFFIX,applemusic.com.au"
+      - "DOMAIN-SUFFIX,applemusic.hamburg"
+      - "DOMAIN-SUFFIX,applemusic.wang"
+      - "DOMAIN-SUFFIX,applemusicconnect.com"
+      - "DOMAIN-SUFFIX,applemusicfestival.com"
+      - "DOMAIN-SUFFIX,musickit.net"
+      - "DOMAIN-SUFFIX,wwwapplemusic.com"
+      # END GENERATED apple-music
+  direct:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./ruleset/loyalsoldier-direct.mrs
+    url: https://cdn.jsdelivr.net/gh/dwx5984/more-rules@main/ruleset/loyalsoldier-direct.mrs
+    interval: 86400
+  lancidr:
+    type: http
+    behavior: ipcidr
+    path: ./ruleset/loyalsoldier-lancidr.yaml
+    url: https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/lancidr.txt
+    interval: 86400
+  cncidr:
+    type: http
+    behavior: ipcidr
+    path: ./ruleset/loyalsoldier-cncidr.yaml
+    url: https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/cncidr.txt
+    interval: 86400
+
+rules:
+  - RULE-SET,overseas-ai,PROXY
+
+  - RULE-SET,applications,DIRECT
+  - DOMAIN,clash.razord.top,DIRECT
+  - DOMAIN,yacd.haishan.me,DIRECT
+  - RULE-SET,private,DIRECT
+  - RULE-SET,icloud,DIRECT
+  - RULE-SET,apple,DIRECT
+  - RULE-SET,apple-music,DIRECT
+  - RULE-SET,direct,DIRECT
+  - RULE-SET,lancidr,DIRECT
+  - RULE-SET,cncidr,DIRECT
+  - GEOIP,LAN,DIRECT
+  - GEOIP,CN,DIRECT
+
+  - MATCH,PROXY
