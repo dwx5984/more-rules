@@ -232,7 +232,7 @@ rules:
   # 节点不支持 UDP 时，Mihomo 会跳过上一条；这里拒绝同一批进程的流量，防止落入后续直连规则。
   - RULE-SET,mac-ai-processes,REJECT
 
-  - RULE-SET,overseas-ai,PROXY
+  - RULE-SET,overseas-ai,AI服务
 
   - DOMAIN-SUFFIX,apple.com,苹果服务
   - RULE-SET,icloud,苹果服务
@@ -250,3 +250,4 @@ rules:
   - GEOIP,CN,DIRECT
 
   - MATCH,PROXY
+  - MATCH,REJECT
