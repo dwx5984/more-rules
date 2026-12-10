@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Based on Loyalsoldier/clash-rules. See README.md for credits and changes.
-# Clash rule source commit: af1c85c0997249df8c5664c1e9060346d645199b
-# GeoSite source commit: 4f4b1bf7e40f3c2d18b9b8a49e8d1c0bea489670
+# Clash rule source commit: 8f4627da1f126c33d61a63061cac5b01af728ba5
+# GeoSite source commit: be8a54c2041b6a53f9465f7f89e7da276c1ada5d
 
 # DNS privacy baseline. 3x-ui remote templates need subClashRemoteDNS enabled.
 # TUN / IPv6 must also be checked in the client's effective configuration.
@@ -178,14 +178,11 @@ rule-providers:
     payload:
       # BEGIN GENERATED category-ntp
       - "DOMAIN,izattime.qcomgeo2.com"
-      - "DOMAIN,ntp-b.nist.gov"
-      - "DOMAIN,ntp-c.colorado.edu"
-      - "DOMAIN,ntp-d.nist.gov"
-      - "DOMAIN,ntp-wwv.nist.gov"
       - "DOMAIN,ntp.aliyun.com"
       - "DOMAIN,ntp.tencent.com"
       - "DOMAIN,ntp.time.nl"
       - "DOMAIN,ntp.ubuntu.com"
+      - "DOMAIN,ntp.ufe.cz"
       - "DOMAIN,ntp0.ntp-servers.net"
       - "DOMAIN,ntp1.aliyun.com"
       - "DOMAIN,ntp1.ntp-servers.net"
@@ -210,6 +207,7 @@ rule-providers:
       - "DOMAIN,ntp7.ntp-servers.net"
       - "DOMAIN,ntppool1.time.nl"
       - "DOMAIN,ntppool2.time.nl"
+      - "DOMAIN,stdtime.gov.hk"
       - "DOMAIN,time-a-b.nist.gov"
       - "DOMAIN,time-a-g.nist.gov"
       - "DOMAIN,time-a-wwv.nist.gov"
@@ -229,12 +227,17 @@ rule-providers:
       - "DOMAIN,time.apple.com"
       - "DOMAIN,time.asia.apple.com"
       - "DOMAIN,time.aws.com"
+      - "DOMAIN,time.chu.nrc.ca"
       - "DOMAIN,time.cloudflare.com"
       - "DOMAIN,time.euro.apple.com"
       - "DOMAIN,time.facebook.com"
       - "DOMAIN,time.google.com"
+      - "DOMAIN,time.hko.hk"
       - "DOMAIN,time.izatcloud.net"
       - "DOMAIN,time.nist.gov"
+      - "DOMAIN,time.nrc.ca"
+      - "DOMAIN,time.smg.gov.mo"
+      - "DOMAIN,time.ufe.cz"
       - "DOMAIN,time.windows.com"
       - "DOMAIN,time.xtracloud.net"
       - "DOMAIN,time1.facebook.com"
@@ -246,11 +249,7 @@ rule-providers:
       - "DOMAIN,time4.facebook.com"
       - "DOMAIN,time4.google.com"
       - "DOMAIN,time5.facebook.com"
-      - "DOMAIN,ut1-time.colorado.edu"
       - "DOMAIN,ut1-wwv.nist.gov"
-      - "DOMAIN,utcnist.colorado.edu"
-      - "DOMAIN,utcnist2.colorado.edu"
-      - "DOMAIN,utcnist3.colorado.edu"
       - "DOMAIN,xtratime.qcomgeo2.com"
       - "DOMAIN-SUFFIX,ats1.e-timing.ne.jp"
       - "DOMAIN-SUFFIX,clock.isc.org"
@@ -274,7 +273,6 @@ rule-providers:
       - "DOMAIN-SUFFIX,ntp.t.ring.gr.jp"
       - "DOMAIN-SUFFIX,ntp.tohoku.ac.jp"
       - "DOMAIN-SUFFIX,ntp.tut.ac.jp"
-      - "DOMAIN-SUFFIX,ntp.ufe.cz"
       - "DOMAIN-SUFFIX,ntp0.ring.gr.jp"
       - "DOMAIN-SUFFIX,ntp1.jst.mfeed.ad.jp"
       - "DOMAIN-SUFFIX,ntp1.plala.or.jp"
@@ -292,7 +290,6 @@ rule-providers:
       - "DOMAIN-SUFFIX,ntp3.v6.mfeed.ad.jp"
       - "DOMAIN-SUFFIX,pool.ntp.org"
       - "DOMAIN-SUFFIX,s2csntp.miz.nao.ac.jp"
-      - "DOMAIN-SUFFIX,time.nrc.ca"
       # END GENERATED category-ntp
   category-ai-!cn:
     type: inline
@@ -506,6 +503,8 @@ rule-providers:
       - "DOMAIN-SUFFIX,pplx.ai"
       - "DOMAIN-SUFFIX,proactivebackend-pa.googleapis.com"
       - "DOMAIN-SUFFIX,qoder.com"
+      - "DOMAIN-SUFFIX,qwen.ai"
+      - "DOMAIN-SUFFIX,qwenlm.ai"
       - "DOMAIN-SUFFIX,robinfrontend-pa.googleapis.com"
       - "DOMAIN-SUFFIX,searchgpt.com"
       - "DOMAIN-SUFFIX,sider.ai"
