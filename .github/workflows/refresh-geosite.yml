@@ -5,6 +5,9 @@ on:
     - cron: '0 7 * * *'
       timezone: Asia/Shanghai
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/refresh-geosite.yml]
 
 permissions:
   contents: write
@@ -21,8 +24,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Check the DNS privacy override
-        run: node --test tests/dns-privacy.test.cjs
+      - name: Check the DNS override and GeoSite filter
+        run: |
+          # 先检查 DNS 覆写、国产 AI 过滤、去重以及单个补充来源失败时的行为。
+          node --test tests/dns-privacy.test.cjs
+          python3 -B -m unittest discover -s tests
 
       - name: Verify and regenerate the Loyalsoldier rule sets
         shell: bash
@@ -37,6 +43,7 @@ jobs:
             curl --fail --silent --show-error --location --retry 3 --connect-timeout 15 --max-time 90 "$@"
           }
 
+          # 用 release 分支当前的提交 SHA 下载 GeoSite 和校验文件，确保两者来自同一版本。
           upstream_commit=$(fetch -H "Authorization: Bearer $GH_TOKEN" \
             'https://api.github.com/repos/Loyalsoldier/v2ray-rules-dat/commits/release' \
             | python3 -c 'import json, sys; print(json.load(sys.stdin)["sha"])')
@@ -51,8 +58,11 @@ jobs:
           (cd "$data_dir" && sha256sum --check --strict geosite.dat.sha256sum)
 
           echo "Loyalsoldier GeoSite commit: $upstream_commit"
+          # 生成独立的海外 AI YAML，并刷新 mihomo.yaml 里的 GeoSite 内联分类。
+          # 15 个补充来源由 Python 脚本分别处理。单个来源失败时跳过，基础 GeoSite 仍照常参与生成。
           python3 update-geosite.py "$data_dir/geosite.dat" "$upstream_commit"
 
+          # 以下按原有流程更新直连、代理、拦截三个 MRS 文件，数据来自另一个上游仓库。
           clash_commit=$(fetch -H "Authorization: Bearer $GH_TOKEN" \
             'https://api.github.com/repos/Loyalsoldier/clash-rules/commits/release' \
             | python3 -c 'import json, sys; print(json.load(sys.stdin)["sha"])')
@@ -77,13 +87,14 @@ jobs:
           mkdir -p ruleset
           cp "$data_dir"/*.mrs ruleset/
           sed -i "s/^# Clash rule source commit: .*/# Clash rule source commit: $clash_commit/" mihomo.yaml
-          git diff --check -- mihomo.yaml
+          git diff --check -- mihomo.yaml ruleset/overseas-ai.yaml
 
       - name: Publish the refreshed routing files
         shell: bash
         run: |
           set -euo pipefail
-          git add -- mihomo.yaml ruleset/loyalsoldier-{direct,proxy,reject}.mrs
+          # 把 Mihomo 模板、海外 AI 清单和三个 MRS 文件一起暂存，仅在有差异时提交。
+          git add -- mihomo.yaml ruleset/overseas-ai.yaml ruleset/loyalsoldier-{direct,proxy,reject}.mrs
           if git diff --cached --quiet; then
             echo 'The published rules are already current.'
             exit 0

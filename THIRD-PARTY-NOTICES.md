@@ -26,6 +26,27 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## 海外 AI 补充规则
+
+`ruleset/overseas-ai.yaml` 的文件头列出了本次生成所用的规则文件。以下版权声明适用上面的 MIT 许可全文。
+
+```text
+Copyright (c) 2024 Accademia
+Copyright (c) 2025 RanFR
+Copyright (c) 2026 F5GO.ONE
+Copyright (c) 2026 Sor85
+Copyright (c) 2026 Tannaye
+Copyright (c) 2026 VPSDance
+Copyright (c) 2026 ai-proxy-rules contributors (finalSddd)
+Copyright (c) 2026 ma-wenqian
+Copyright (c) 2026 openxbond contributors
+Copyright (c) 2026 vip (storevip)
+Copyright (c) 2026 wenjinliuu
+Copyright (c) 2026 zfdang
+```
+
+E-R-Butch/ACL4SSR-Redux、QuixoticHeart/rule-set 和 styrigx/mihomo-rules 的补充规则使用 GNU GPL v3。 [ACL4SSR-Redux 许可](https://github.com/E-R-Butch/ACL4SSR-Redux/blob/HEAD/LICENSE) · [QuixoticHeart 许可](https://github.com/QuixoticHeart/rule-set/blob/HEAD/LICENSE) · [styrigx 许可](https://github.com/styrigx/mihomo-rules/blob/HEAD/LICENSE) · [本仓库 GPL 全文](LICENSE)
+
 ## Loyalsoldier/domain-list-custom
 
 ```text
