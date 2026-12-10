@@ -76,8 +76,8 @@ proxy-groups:
     icon: https://raw.githubusercontent.com/Koolson/Qure/b16b260625f873266f6a6a9b88710132774997b8/IconSet/Color/Proxy.png
 
 rule-providers:
-  # Snapshot of ruleset/overseas-ai.yaml. Available before any provider downloads.
-  # Supplemental sources used in this build:
+  # Cached or embedded rules cover startup when the provider cannot be downloaded.
+  # Supplemental sources used for the embedded payload:
   # https://raw.githubusercontent.com/Accademia/Additional_Rule_For_Clash/HEAD/Gemini/Gemini.yaml
   # https://raw.githubusercontent.com/E-R-Butch/ACL4SSR-Redux/HEAD/Rules/Ruleset/Active/Grok.list
   # https://raw.githubusercontent.com/F5GO/F5GO-Mihomo-stuff/HEAD/domains-list/google_ai.yaml
@@ -94,8 +94,13 @@ rule-providers:
   # https://raw.githubusercontent.com/wenjinliuu/Lane/HEAD/dist/clash-verge-rev/rules/ai.list
   # https://raw.githubusercontent.com/zfdang/clash-ruleset-ai-providers/HEAD/rules/ai-providers.yaml
   overseas-ai:
-    type: inline
+    type: http
     behavior: classical
+    format: yaml
+    path: ./ruleset/mihomo-ai-strict-overseas-ai.yaml
+    url: https://raw.githubusercontent.com/dwx5984/more-rules/refs/heads/main/ruleset/overseas-ai.yaml
+    proxy: PROXY
+    interval: 3600
     payload:
       - "DOMAIN,ai.azure.com"
       - "DOMAIN,aiplatform.googleapis.com"
