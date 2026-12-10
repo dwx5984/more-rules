@@ -74,6 +74,10 @@ proxy-groups:
     timeout: 3000
     lazy: false
     icon: https://raw.githubusercontent.com/Koolson/Qure/b16b260625f873266f6a6a9b88710132774997b8/IconSet/Color/Proxy.png
+  - name: 苹果服务
+    type: select
+    proxies: [DIRECT, PROXY]
+    icon: https://raw.githubusercontent.com/Koolson/Qure/b16b260625f873266f6a6a9b88710132774997b8/IconSet/Color/Apple.png
 
 rule-providers:
   overseas-ai:
@@ -147,13 +151,15 @@ rule-providers:
 rules:
   - RULE-SET,overseas-ai,PROXY
 
+  - DOMAIN-SUFFIX,apple.com,苹果服务
+  - RULE-SET,icloud,苹果服务
+  - RULE-SET,apple,苹果服务
+  - RULE-SET,apple-music,苹果服务
+
   - RULE-SET,applications,DIRECT
   - DOMAIN,clash.razord.top,DIRECT
   - DOMAIN,yacd.haishan.me,DIRECT
   - RULE-SET,private,DIRECT
-  - RULE-SET,icloud,DIRECT
-  - RULE-SET,apple,DIRECT
-  - RULE-SET,apple-music,DIRECT
   - RULE-SET,direct,DIRECT
   - RULE-SET,lancidr,DIRECT
   - RULE-SET,cncidr,DIRECT
