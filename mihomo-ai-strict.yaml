@@ -1,9 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Based on Loyalsoldier/clash-rules. See README.md for credits and changes.
-# Clash rule source commit: 8f4627da1f126c33d61a63061cac5b01af728ba5
-# GeoSite source commit: be8a54c2041b6a53f9465f7f89e7da276c1ada5d
+# Clash rule source commit: 770b1f9a5fb1ca27f35d6e4b62a08f7cdde0b2b7
+# GeoSite source commit: 6858b3dac5b73448a701f9f205bda0df516940aa
+# MetaCubeX source commit: 8600f4938937951c63ab77764e067cc0254ba858
 
 # 3x-ui remote Clash / Mihomo routing. The panel supplies the subscription nodes.
+# This template also supplies the policy groups and rule order for Shadowrocket.
 # Strict order: macOS AI processes, overseas AI domains, service and direct rules, then the proxy group.
 mode: rule
 find-process-mode: strict
@@ -190,19 +192,19 @@ rule-providers:
     type: http
     behavior: domain
     path: ./ruleset/loyalsoldier-private.yaml
-    url: https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/private.txt
+    url: https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@770b1f9a5fb1ca27f35d6e4b62a08f7cdde0b2b7/private.txt
     interval: 86400
   icloud:
     type: http
     behavior: domain
     path: ./ruleset/loyalsoldier-icloud.yaml
-    url: https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/icloud.txt
+    url: https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@770b1f9a5fb1ca27f35d6e4b62a08f7cdde0b2b7/icloud.txt
     interval: 86400
   apple:
     type: http
     behavior: domain
     path: ./ruleset/loyalsoldier-apple.yaml
-    url: https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/apple.txt
+    url: https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@770b1f9a5fb1ca27f35d6e4b62a08f7cdde0b2b7/apple.txt
     interval: 86400
   apple-music:
     type: inline
@@ -225,63 +227,63 @@ rule-providers:
     behavior: domain
     format: mrs
     interval: 86400
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/8600f4938937951c63ab77764e067cc0254ba858/geo/geosite/google.mrs
 
   metacubex-github:
     type: http
     behavior: domain
     format: mrs
     interval: 86400
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/github.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/8600f4938937951c63ab77764e067cc0254ba858/geo/geosite/github.mrs
 
   metacubex-telegram:
     type: http
     behavior: domain
     format: mrs
     interval: 86400
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/telegram.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/8600f4938937951c63ab77764e067cc0254ba858/geo/geosite/telegram.mrs
 
   metacubex-twitter:
     type: http
     behavior: domain
     format: mrs
     interval: 86400
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/twitter.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/8600f4938937951c63ab77764e067cc0254ba858/geo/geosite/twitter.mrs
 
   metacubex-reddit:
     type: http
     behavior: domain
     format: mrs
     interval: 86400
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/reddit.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/8600f4938937951c63ab77764e067cc0254ba858/geo/geosite/reddit.mrs
 
   metacubex-facebook:
     type: http
     behavior: domain
     format: mrs
     interval: 86400
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/facebook.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/8600f4938937951c63ab77764e067cc0254ba858/geo/geosite/facebook.mrs
 
   metacubex-instagram:
     type: http
     behavior: domain
     format: mrs
     interval: 86400
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/instagram.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/8600f4938937951c63ab77764e067cc0254ba858/geo/geosite/instagram.mrs
 
   metacubex-docker:
     type: http
     behavior: domain
     format: mrs
     interval: 86400
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/docker.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/8600f4938937951c63ab77764e067cc0254ba858/geo/geosite/docker.mrs
 
   metacubex-huggingface:
     type: http
     behavior: domain
     format: mrs
     interval: 86400
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/huggingface.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/8600f4938937951c63ab77764e067cc0254ba858/geo/geosite/huggingface.mrs
 
   direct:
     type: http
@@ -294,13 +296,13 @@ rule-providers:
     type: http
     behavior: ipcidr
     path: ./ruleset/loyalsoldier-lancidr.yaml
-    url: https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/lancidr.txt
+    url: https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@770b1f9a5fb1ca27f35d6e4b62a08f7cdde0b2b7/lancidr.txt
     interval: 86400
   cncidr:
     type: http
     behavior: ipcidr
     path: ./ruleset/loyalsoldier-cncidr.yaml
-    url: https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/cncidr.txt
+    url: https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@770b1f9a5fb1ca27f35d6e4b62a08f7cdde0b2b7/cncidr.txt
     interval: 86400
 
 rules:

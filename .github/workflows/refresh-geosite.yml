@@ -60,7 +60,7 @@ jobs:
           (cd "$data_dir" && sha256sum --check --strict geosite.dat.sha256sum)
 
           echo "Loyalsoldier GeoSite commit: $upstream_commit"
-          # 生成独立的海外 AI YAML，并刷新 mihomo.yaml 里的 GeoSite 内联分类。
+          # 生成海外 AI YAML，并刷新两份 Mihomo 模板里的 GeoSite 内联分类。
           # 15 个补充来源由 Python 脚本分别处理。单个来源失败时跳过，基础 GeoSite 仍照常参与生成。
           python3 update-geosite.py "$data_dir/geosite.dat" "$upstream_commit"
 
@@ -90,7 +90,7 @@ jobs:
           cp "$data_dir"/*.mrs ruleset/
           sed -i "s/^# Clash rule source commit: .*/# Clash rule source commit: $clash_commit/" mihomo.yaml
 
-          # 小火箭使用同一批 GeoSite、Clash 和直连 MRS，再从同一个 MetaCubeX 提交读取服务域名。
+          # 固定严格版模板的上游版本，然后从该模板生成小火箭策略组与规则。
           meta_commit=$(fetch -H "Authorization: Bearer $GH_TOKEN" \
             'https://api.github.com/repos/MetaCubeX/meta-rules-dat/commits/meta' \
             | python3 -c 'import json, sys; print(json.load(sys.stdin)["sha"])')
@@ -103,7 +103,8 @@ jobs:
         run: |
           set -euo pipefail
           # 两种客户端的规则在同一次提交发布。
-          git add -- mihomo.yaml shadowrocket-ai-strict.conf ruleset/overseas-ai.yaml ruleset/loyalsoldier-{direct,proxy,reject}.mrs
+          git add -- mihomo.yaml mihomo-ai-strict.yaml shadowrocket-ai-strict.conf \
+            ruleset/overseas-ai.yaml ruleset/loyalsoldier-{direct,proxy,reject}.mrs
           git diff --cached --check
           if git diff --cached --quiet; then
             echo 'The published rules are already current.'

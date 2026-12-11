@@ -62,9 +62,10 @@ AI 分流包含 ChatGPT、Codex 与 Claude 相关域名和 IP 段、Anthropic �
 
 [Refresh Loyalsoldier rules](https://github.com/dwx5984/more-rules/actions/workflows/refresh-geosite.yml) 每天北京时间 **07:00** 在 `main` 运行，也可通过 Actions 手动触发。有变更时，Mihomo 规则及 Shadowrocket 的内嵌规则在同一次提交发布。 [工作流定义](.github/workflows/refresh-geosite.yml)
 
-- 校验最新 Loyalsoldier `geosite.dat`，刷新简单规则的内联分类，并从 `category-ai-!cn` 与 15 个补充来源生成海外 AI 域名集。补充列表会排除过宽的公共域名及已识别的国产 AI 域名，个别补充来源失败时继续使用基础 GeoSite。 [GeoSite 生成脚本](update-geosite.py)
-- 用同一个 Loyalsoldier Clash 提交生成直连、代理和拦截 MRS。严格 Mihomo 模板中的 HTTP 规则集由客户端按各自的 `interval` 刷新，Apple Music 补充列表随模板发布。
-- Shadowrocket 复用本轮的海外 AI、Apple Music 与直连 MRS，按提交固定 Loyalsoldier 的 Apple、私有域名和 IP 段，以及 MetaCubeX 服务域名。转换只替换 `[Rule]` 内两个生成标记之间的内容。文件头部的设置、策略组以及手动规则可放在生成段之外。三份上游提交记录在生成段开头。 [Shadowrocket 更新脚本](update-shadowrocket.py)
+- 校验最新 Loyalsoldier `geosite.dat`，刷新两份 Mihomo 模板的 GeoSite 内联规则，并从 `category-ai-!cn` 与 15 个补充来源生成海外 AI 域名集。补充列表会排除过宽的公共域名及已识别的国产 AI 域名，个别补充来源失败时继续使用基础 GeoSite。 [GeoSite 生成脚本](update-geosite.py)
+- 用同一个 Loyalsoldier Clash 提交生成直连、代理和拦截 MRS，并在严格版 YAML 中将 Loyalsoldier 和 MetaCubeX 的规则地址固定到本轮提交。本仓库的海外 AI YAML 和直连 MRS 与两份严格配置一并发布。
+- [mihomo-ai-strict.yaml](mihomo-ai-strict.yaml) 是两份严格配置的分流来源。转换器直接读取它的策略组、规则顺序、兜底和规则集地址，生成小火箭的 `[Proxy Group]` 和 `[Rule]` 生成段。小火箭的 `[General]` 保留客户端专用设置。请在 YAML 中修改两端共用的策略。 [Shadowrocket 更新脚本](update-shadowrocket.py)
+- 两端各自执行 GeoIP、DNS 和节点故障切换。小火箭省略进程匹配，并用域名通配符适配 ChatGPT Web PubSub。要使用同一轮快照，请分别刷新 3x-ui 生成的 Mihomo 订阅和小火箭配置。客户端可能短暂使用已有的规则缓存。
 
 维护时可用 `node --test tests/dns-privacy.test.cjs` 检查 Clash Verge 覆写，用装有 PyYAML 6.0.3 的 Python 运行 `python3 -B -m unittest discover -s tests` 检查 GeoSite 生成和 Shadowrocket 转换。下面的命令仅重新生成海外 AI 清单。
 

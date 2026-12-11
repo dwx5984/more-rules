@@ -4,8 +4,8 @@
 """根据 Loyalsoldier GeoSite 和第三方 AI 清单生成 Mihomo 规则。
 
 海外 AI 规则以 GeoSite 的 category-ai-!cn 为基础，补充第三方域名，过滤国产 AI 后去重，
-输出到 ruleset/overseas-ai.yaml。默认还刷新 mihomo.yaml 中的 Anthropic、NTP、Apple Music
-及现有的 AI 内联分类。手动运行时可加 --ai-only，仅重生成独立的海外 AI 文件。
+输出到 ruleset/overseas-ai.yaml。默认还刷新 mihomo.yaml 中的 GeoSite 内联分类和严格版的
+Apple Music 列表。手动运行时可加 --ai-only，仅重生成独立的海外 AI 文件。
 """
 
 import argparse
@@ -97,6 +97,7 @@ RULE_TYPES = ("DOMAIN-KEYWORD", "DOMAIN-REGEX", "DOMAIN-SUFFIX", "DOMAIN")
 DOMAIN_TYPES = {"DOMAIN", "DOMAIN-SUFFIX"}
 HOSTNAME = re.compile(r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{1,62}")
 CONFIG = Path(__file__).resolve().parent / "mihomo.yaml"
+STRICT_CONFIG = CONFIG.with_name("mihomo-ai-strict.yaml")
 AI_CONFIG = CONFIG.parent / "ruleset" / "overseas-ai.yaml"
 
 
@@ -276,6 +277,26 @@ def generate_ai_config(categories, commit):
     return "\n".join([*header, "payload:", *body, ""])
 
 
+def refresh_inline(config, categories, names, commit):
+    config, marker_count = re.subn(
+        r"(?m)^# GeoSite source commit: .*$", f"# GeoSite source commit: {commit}", config
+    )
+    if marker_count != 1:
+        raise ValueError("missing or duplicate GeoSite source commit marker")
+    for name in names:
+        marker = re.escape(name)
+        body = "\n".join(f"      - {json.dumps(rule, ensure_ascii=False)}" for rule in categories[name])
+        config, marker_count = re.subn(
+            rf"(      # BEGIN GENERATED {marker}\n).*?(      # END GENERATED {marker})",
+            lambda match: f"{match[1]}{body}\n{match[2]}",
+            config,
+            flags=re.DOTALL,
+        )
+        if marker_count != 1:
+            raise ValueError(f"missing or duplicate YAML markers for {name}")
+    return config
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("geosite", type=Path, help="Loyalsoldier geosite.dat")
@@ -297,25 +318,15 @@ def main():
 
     # 先校验并替换全部内联区块，再写入文件。区块边界由 BEGIN/END GENERATED 标记确定。
     config = CONFIG.read_text(encoding="utf-8")
-    config, marker_count = re.subn(
-        r"(?m)^# GeoSite source commit: .*$", f"# GeoSite source commit: {args.commit}", config
-    )
-    if marker_count != 1:
-        parser.error("missing or duplicate source commit marker")
     inline_categories = CATEGORIES if f"      # BEGIN GENERATED {AI_CATEGORY}\n" in config else INLINE_CATEGORIES
-    for name in inline_categories:
-        marker = re.escape(name)
-        body = "\n".join(f"      - {json.dumps(rule, ensure_ascii=False)}" for rule in categories[name])
-        config, marker_count = re.subn(
-            rf"(      # BEGIN GENERATED {marker}\n).*?(\n?      # END GENERATED {marker})",
-            lambda match: f"{match[1]}{body}\n{match[2].lstrip(chr(10))}",
-            config,
-            flags=re.DOTALL,
-        )
-        if marker_count != 1:
-            parser.error(f"missing or duplicate YAML markers for {name}")
+    try:
+        config = refresh_inline(config, categories, inline_categories, args.commit)
+        strict = refresh_inline(STRICT_CONFIG.read_text(encoding="utf-8"), categories, ("apple-music",), args.commit)
+    except ValueError as error:
+        parser.error(str(error))
     AI_CONFIG.write_text(generate_ai_config(categories, args.commit), encoding="utf-8")
     CONFIG.write_text(config, encoding="utf-8")
+    STRICT_CONFIG.write_text(strict, encoding="utf-8")
     print(", ".join(f"{name}: {len(categories[name])}" for name in inline_categories))
 
 
