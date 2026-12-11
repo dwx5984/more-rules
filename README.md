@@ -8,9 +8,55 @@
 | **首选 · Shadowrocket AI 严格规则** | [shadowrocket-ai-strict.conf](shadowrocket-ai-strict.conf) | 在小火箭的「配置」页导入，搭配已有节点订阅 |
 | **备选 · Mihomo 简单规则** | [mihomo.yaml](mihomo.yaml) | 使用同样的 3x-ui 安装方式，适合只需要基础分流或手动选择默认节点的场景 |
 
+## 配置地址
+
+每个代码块都可以单独复制。CDN 使用 jsDelivr，仓库更新后可能需要等缓存刷新。
+
+### Mihomo AI 严格规则
+
+**Raw**
+
+```text
+https://raw.githubusercontent.com/dwx5984/more-rules/main/mihomo-ai-strict.yaml
+```
+
+**CDN**
+
+```text
+https://cdn.jsdelivr.net/gh/dwx5984/more-rules@main/mihomo-ai-strict.yaml
+```
+
+### Shadowrocket AI 严格规则
+
+**Raw**
+
+```text
+https://raw.githubusercontent.com/dwx5984/more-rules/main/shadowrocket-ai-strict.conf
+```
+
+**CDN**
+
+```text
+https://cdn.jsdelivr.net/gh/dwx5984/more-rules@main/shadowrocket-ai-strict.conf
+```
+
+### Mihomo 简单规则
+
+**Raw**
+
+```text
+https://raw.githubusercontent.com/dwx5984/more-rules/main/mihomo.yaml
+```
+
+**CDN**
+
+```text
+https://cdn.jsdelivr.net/gh/dwx5984/more-rules@main/mihomo.yaml
+```
+
 ## Mihomo AI 严格规则
 
-在 **3x-ui v3.7.0+ → 面板设置 → 订阅 → Clash / Mihomo** 开启「启用路由」。将 [严格规则 Raw 地址](https://raw.githubusercontent.com/dwx5984/more-rules/main/mihomo-ai-strict.yaml) 填入「全局路由规则」并保存。刷新客户端中由面板生成的完整 Mihomo 订阅，再切换到「规则（Rule）」模式。节点由 3x-ui 面板提供。 [3x-ui 远程路由说明](https://github.com/MHSanaei/3x-ui/pull/6168)
+在 **3x-ui v3.7.0+ → 面板设置 → 订阅 → Clash / Mihomo** 开启「启用路由」。复制上方 Mihomo AI 严格规则的 Raw 或 CDN 地址，填入「全局路由规则」并保存。刷新客户端中由面板生成的完整 Mihomo 订阅，再切换到「规则（Rule）」模式。节点由 3x-ui 面板提供。 [3x-ui 远程路由说明](https://github.com/MHSanaei/3x-ui/pull/6168)
 
 3x-ui **v3.11.0+** 支持「使用远程规则中的 DNS」，需要在同一页单独开启。该选项可导入远程 `dns` / `sniffer` 配置。客户端仍需启用 TUN / VPN，并检查运行时的 TUN、DNS 与 IPv6 设置。旧版面板可在客户端覆写中合并 YAML 的 `dns` 段。 [3x-ui DNS 导入说明](https://github.com/MHSanaei/3x-ui/pull/6868) · [v3.11.0 发布记录](https://github.com/MHSanaei/3x-ui/releases/tag/v3.11.0)
 
@@ -26,7 +72,7 @@
 ## Shadowrocket AI 严格规则
 
 1. 先在小火箭中导入可用的节点订阅，并在首页选中一个节点。
-2. 打开 **配置 → ＋**，粘贴 [Shadowrocket 配置 Raw 地址](https://raw.githubusercontent.com/dwx5984/more-rules/main/shadowrocket-ai-strict.conf) 下载并启用。也可通过 iCloud Drive 导入本地 `.conf`。 [Shadowrocket 导入说明](https://apps.apple.com/us/app/shadowrocket/id932747118)
+2. 打开 **配置 → ＋**，粘贴上方 Shadowrocket AI 严格规则的 Raw 或 CDN 地址，下载并启用。也可通过 iCloud Drive 导入本地 `.conf`。 [Shadowrocket 导入说明](https://apps.apple.com/us/app/shadowrocket/id932747118)
 3. 在首页选择 **全局路由 → 配置**，开启或重新连接 VPN。日常更新在「配置」页刷新这份远程配置。
 
 海外 AI 按域名优先代理，随后匹配 Apple 和各海外服务组，再应用局域网与国内直连白名单，剩余流量走 `代理节点` 组。苹果服务默认直连，可切换为代理。节点检查与失效切换按 Shadowrocket 的 `fallback` 策略执行；无法转发的 UDP 设为拒绝。该版本的 AI 识别覆盖域名规则，ChatGPT Web PubSub 使用域名通配符。
@@ -35,7 +81,7 @@
 
 ## Mihomo 简单规则
 
-将 [简单规则 Raw 地址](https://raw.githubusercontent.com/dwx5984/more-rules/main/mihomo.yaml) 填入同一处 3x-ui「全局路由规则」。它提供 `AI服务`、`苹果服务`、`Google服务`、`Telegram` 和 `漏网之鱼`，以及以 Loyalsoldier 为基础的广告拦截、代理和直连白名单。主代理组为手动选择，`漏网之鱼` 默认跟随代理，也可手动选直连。
+复制上方 Mihomo 简单规则的 Raw 或 CDN 地址，填入同一处 3x-ui「全局路由规则」。它提供 `AI服务`、`苹果服务`、`Google服务`、`Telegram` 和 `漏网之鱼`，以及以 Loyalsoldier 为基础的广告拦截、代理和直连白名单。主代理组为手动选择，`漏网之鱼` 默认跟随代理，也可手动选直连。
 
 AI 分流包含 ChatGPT、Codex 与 Claude 相关域名和 IP 段、Anthropic 与 NTP 规则，以及共享的海外 AI 域名集。部分认证、遥测和 NTP 端点也会被其他应用访问，命中后同样进入 `AI服务`。
 
