@@ -314,7 +314,17 @@ rules:
   - RULE-SET,overseas-ai,AI服务
   - RULE-SET,overseas-ai,REJECT
 
+  # Apple service hosts and suffixes from https://support.apple.com/en-us/101555.
   - DOMAIN-SUFFIX,apple.com,苹果服务
+  - DOMAIN-SUFFIX,apple-cloudkit.com,苹果服务
+  - DOMAIN-SUFFIX,apple-dns.net,苹果服务
+  - DOMAIN-SUFFIX,apple-livephotoskit.com,苹果服务
+  - DOMAIN-SUFFIX,apple-mapkit.com,苹果服务
+  - DOMAIN-SUFFIX,apzones.com,苹果服务
+  - DOMAIN-SUFFIX,cdn-apple.com,苹果服务
+  - DOMAIN-SUFFIX,mzstatic.com,苹果服务
+  - DOMAIN,icons.axm-usercontent-apple.com,苹果服务
+  - DOMAIN,token.safebrowsing.apple,苹果服务
   - RULE-SET,icloud,苹果服务
   - RULE-SET,apple,苹果服务
   - RULE-SET,apple-music,苹果服务

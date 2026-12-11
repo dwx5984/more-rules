@@ -64,7 +64,7 @@ https://cdn.jsdelivr.net/gh/dwx5984/more-rules@main/mihomo.yaml
 
 1. 优先匹配 macOS 上的 ChatGPT、Codex、Claude、Gemini、Antigravity、Muse、Grok、Perplexity、Cursor、Windsurf、OpenCode 和 Kiro 等 AI 应用进程及已收录的辅助程序。内核可以识别进程时，同一进程访问的共享 CDN、认证、遥测或其他域名也会进入 `AI服务`。
 2. 再匹配 [海外 AI 域名集](ruleset/overseas-ai.yaml)。规则生成时排除已识别的国产 AI 域名及其子域名，未命中进程规则的请求继续按后续规则分流。
-3. `apple.com`、Apple、iCloud、Apple Music 进入 `苹果服务`，默认直连，可选择随主代理组。随后按 MetaCubeX 域名集处理 `google`、`github`、`telegram`、`twitter`、`facebook`。Instagram 共用 `facebook`，Docker、Hugging Face 和 Reddit 进入主代理组。
+3. `apple.com` 及其子域、CloudKit（含 `api.apple-cloudkit.com`）、iCloud、Apple Music，以及实况照片、地图、CDN 和 App Store 的专用域名进入 `苹果服务`，默认直连，可选择随主代理组。随后按 MetaCubeX 域名集处理 `google`、`github`、`telegram`、`twitter`、`facebook`。Instagram 共用 `facebook`，Docker、Hugging Face 和 Reddit 进入主代理组。 [Apple 企业网络域名](https://support.apple.com/en-us/101555)
 4. 局域网、国内域名白名单和中国 IP 段直连。IP / GeoIP 规则带 `no-resolve`，只根据已有的目标 IP 匹配。其余流量进入 `PROXY`。
 
 `PROXY` 是自动收录订阅节点的 `fallback` 组，每小时发起一次健康检查，使用 `https://www.gstatic.com/generate_204` 并期待 HTTP 204。健康节点优先，空组或全失效时使用 `REJECT`。对指定的 AI、Google、Facebook 和 Instagram 规则还保留拒绝规则，防止代理策略因 UDP 能力不足被跳过后落入直连。进程优先依赖客户端平台与内核的进程识别能力。
