@@ -83,6 +83,26 @@ proxy-groups:
     type: select
     proxies: [DIRECT, PROXY]
     icon: https://raw.githubusercontent.com/Koolson/Qure/b16b260625f873266f6a6a9b88710132774997b8/IconSet/Color/Apple.png
+  - name: google
+    type: select
+    proxies: [PROXY]
+    icon: https://raw.githubusercontent.com/Koolson/Qure/b16b260625f873266f6a6a9b88710132774997b8/IconSet/Color/Google.png
+  - name: github
+    type: select
+    proxies: [PROXY]
+    icon: https://raw.githubusercontent.com/Koolson/Qure/b16b260625f873266f6a6a9b88710132774997b8/IconSet/Color/GitHub.png
+  - name: telegram
+    type: select
+    proxies: [PROXY]
+    icon: https://raw.githubusercontent.com/Koolson/Qure/b16b260625f873266f6a6a9b88710132774997b8/IconSet/Color/Telegram.png
+  - name: twitter
+    type: select
+    proxies: [PROXY]
+    icon: https://raw.githubusercontent.com/Koolson/Qure/b16b260625f873266f6a6a9b88710132774997b8/IconSet/Color/Twitter.png
+  - name: facebook
+    type: select
+    proxies: [PROXY]
+    icon: https://raw.githubusercontent.com/Koolson/Qure/b16b260625f873266f6a6a9b88710132774997b8/IconSet/Color/Facebook.png
 
 rule-providers:
   mac-ai-processes:
@@ -165,12 +185,6 @@ rule-providers:
     path: ./ruleset/mihomo-ai-strict-overseas-ai.yaml
     url: https://raw.githubusercontent.com/dwx5984/more-rules/refs/heads/main/ruleset/overseas-ai.yaml
     proxy: PROXY
-    interval: 3600
-  applications:
-    type: http
-    behavior: classical
-    path: ./ruleset/loyalsoldier-applications.yaml
-    url: https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/applications.txt
     interval: 86400
   private:
     type: http
@@ -206,6 +220,69 @@ rule-providers:
       - "DOMAIN-SUFFIX,musickit.net"
       - "DOMAIN-SUFFIX,wwwapplemusic.com"
       # END GENERATED apple-music
+  metacubex-google:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google.mrs
+
+  metacubex-github:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/github.mrs
+
+  metacubex-telegram:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/telegram.mrs
+
+  metacubex-twitter:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/twitter.mrs
+
+  metacubex-reddit:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/reddit.mrs
+
+  metacubex-facebook:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/facebook.mrs
+
+  metacubex-instagram:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/instagram.mrs
+
+  metacubex-docker:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/docker.mrs
+
+  metacubex-huggingface:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/huggingface.mrs
+
   direct:
     type: http
     behavior: domain
@@ -233,21 +310,35 @@ rules:
   - RULE-SET,mac-ai-processes,REJECT
 
   - RULE-SET,overseas-ai,AI服务
+  - RULE-SET,overseas-ai,REJECT
 
   - DOMAIN-SUFFIX,apple.com,苹果服务
   - RULE-SET,icloud,苹果服务
   - RULE-SET,apple,苹果服务
   - RULE-SET,apple-music,苹果服务
 
-  - RULE-SET,applications,DIRECT
+  - RULE-SET,metacubex-google,google
+  - RULE-SET,metacubex-google,REJECT
+  - RULE-SET,metacubex-github,github
+  - RULE-SET,metacubex-telegram,telegram
+  - RULE-SET,metacubex-twitter,twitter
+  - RULE-SET,metacubex-facebook,facebook
+  - RULE-SET,metacubex-instagram,facebook
+  - RULE-SET,metacubex-facebook,REJECT
+  - RULE-SET,metacubex-instagram,REJECT
+  - RULE-SET,metacubex-docker,PROXY
+  - RULE-SET,metacubex-huggingface,PROXY
+  - RULE-SET,metacubex-reddit,PROXY
+
   - DOMAIN,clash.razord.top,DIRECT
   - DOMAIN,yacd.haishan.me,DIRECT
   - RULE-SET,private,DIRECT
+
   - RULE-SET,direct,DIRECT
-  - RULE-SET,lancidr,DIRECT
-  - RULE-SET,cncidr,DIRECT
-  - GEOIP,LAN,DIRECT
-  - GEOIP,CN,DIRECT
+  - RULE-SET,lancidr,DIRECT,no-resolve
+  - RULE-SET,cncidr,DIRECT,no-resolve
+  - GEOIP,LAN,DIRECT,no-resolve
+  - GEOIP,CN,DIRECT,no-resolve
 
   - MATCH,PROXY
   - MATCH,REJECT

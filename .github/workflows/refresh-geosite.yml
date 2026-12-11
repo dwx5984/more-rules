@@ -21,13 +21,18 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Set up the rule generator
+        run: |
+          python3 -m venv "$RUNNER_TEMP/rule-tools"
+          "$RUNNER_TEMP/rule-tools/bin/python" -m pip install --disable-pip-version-check 'PyYAML==6.0.3'
+
       - name: Check the DNS override and GeoSite filter
         run: |
           # 先检查 DNS 覆写、国产 AI 过滤、去重以及单个补充来源失败时的行为。
           node --test tests/dns-privacy.test.cjs
-          python3 -B -m unittest discover -s tests
+          "$RUNNER_TEMP/rule-tools/bin/python" -B -m unittest discover -s tests
 
-      - name: Verify and regenerate the Loyalsoldier rule sets
+      - name: Verify and regenerate the Mihomo and Shadowrocket rule sets
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -84,14 +89,22 @@ jobs:
           mkdir -p ruleset
           cp "$data_dir"/*.mrs ruleset/
           sed -i "s/^# Clash rule source commit: .*/# Clash rule source commit: $clash_commit/" mihomo.yaml
-          git diff --check -- mihomo.yaml ruleset/overseas-ai.yaml
+
+          # 小火箭使用同一批 GeoSite、Clash 和直连 MRS，再从同一个 MetaCubeX 提交读取服务域名。
+          meta_commit=$(fetch -H "Authorization: Bearer $GH_TOKEN" \
+            'https://api.github.com/repos/MetaCubeX/meta-rules-dat/commits/meta' \
+            | python3 -c 'import json, sys; print(json.load(sys.stdin)["sha"])')
+          "$RUNNER_TEMP/rule-tools/bin/python" update-shadowrocket.py \
+            --geosite-commit "$upstream_commit" --clash-commit "$clash_commit" \
+            --meta-commit "$meta_commit" --mihomo "$data_dir/mihomo"
 
       - name: Publish the refreshed routing files
         shell: bash
         run: |
           set -euo pipefail
-          # 把 Mihomo 模板、海外 AI 清单和三个 MRS 文件一起暂存，仅在有差异时提交。
-          git add -- mihomo.yaml ruleset/overseas-ai.yaml ruleset/loyalsoldier-{direct,proxy,reject}.mrs
+          # 两种客户端的规则在同一次提交发布。
+          git add -- mihomo.yaml shadowrocket-ai-strict.conf ruleset/overseas-ai.yaml ruleset/loyalsoldier-{direct,proxy,reject}.mrs
+          git diff --cached --check
           if git diff --cached --quiet; then
             echo 'The published rules are already current.'
             exit 0
