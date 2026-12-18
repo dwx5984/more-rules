@@ -180,6 +180,11 @@ rule-providers:
       # Kiro。匹配主进程和应用包内助手。
       - PROCESS-NAME,Kiro
       - 'PROCESS-PATH-WILDCARD,*/Kiro.app/Contents/*'
+
+      # Orca。主应用包覆盖网络助手和电脑操作组件，独立的 Orca Agents 包含终端宿主。
+      - PROCESS-NAME,Orca
+      - 'PROCESS-PATH-WILDCARD,*/Orca.app/Contents/*'
+      - 'PROCESS-PATH-WILDCARD,*/Orca Agents.app/Contents/*'
   overseas-ai:
     type: http
     behavior: classical
