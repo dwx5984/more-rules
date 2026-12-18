@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Based on Loyalsoldier/clash-rules. See README.md for credits and changes.
-# Clash rule source commit: e249809d45dc9e7da444114422b8a4773e72ac69
-# GeoSite source commit: 726f16779ff7356117c4e73e3ec10599d3fcca25
+# Clash rule source commit: d8056ffa75ed7a065ac3c0804e5456af3f5d54ee
+# GeoSite source commit: 56b01baefe7b9f61f1172599c6901417c6e30737
 
 # Simple routing template for 3x-ui.
 # DNS privacy baseline. 3x-ui remote templates need subClashRemoteDNS enabled.
@@ -304,6 +304,7 @@ rule-providers:
     behavior: classical
     payload:
       # BEGIN GENERATED apple-music
+      - "DOMAIN,amp-api-edge.media.apple.com"
       - "DOMAIN-SUFFIX,applemusic.berlin"
       - "DOMAIN-SUFFIX,applemusic.co"
       - "DOMAIN-SUFFIX,applemusic.com"
