@@ -23,6 +23,7 @@ AI_REGEX = r"^chatgpt-async-webps-prod-\S+-\d+\.webpubsub\.azure\.com$"
 HOST = re.compile(r"[a-z0-9-]+(?:\.[a-z0-9-]+)*")
 PROCESS_RULES = {"PROCESS-NAME", "PROCESS-PATH", "PROCESS-NAME-WILDCARD", "PROCESS-PATH-WILDCARD",
                  "PROCESS-NAME-REGEX", "PROCESS-PATH-REGEX"}
+PROCESS_AND_PREFIXES = tuple(f"AND,(({kind}," for kind in PROCESS_RULES)
 BUILTINS = {"DIRECT", "PROXY", "REJECT"}
 DOMAIN_RULES = {"DOMAIN", "DOMAIN-SUFFIX"}
 IP_RULES = {"IP-CIDR", "IP-CIDR6", "GEOIP"}
@@ -223,8 +224,12 @@ def rule_blocks(config, payloads, names):
             if not isinstance(payload, list) or not payload or any(not isinstance(row, str) for row in payload):
                 raise ValueError(f"missing or invalid rules in {value}")
             behavior = config["rule-providers"][value]["behavior"]
-            rows = [convert_condition(row, behavior) for row in payload]
-            yield value, names.get(policy, policy), flags, rows
+            # A required process match cannot be expressed in Shadowrocket.
+            # Omit the whole conjunction so shared WebKit hosts stay scoped to macOS.
+            rows = [convert_condition(row, behavior) for row in payload
+                    if not (behavior == "classical" and row.startswith(PROCESS_AND_PREFIXES))]
+            if rows:
+                yield value, names.get(policy, policy), flags, rows
         else:
             yield "", names.get(policy, policy), flags, [convert_condition(f"{kind},{value}", "classical")]
     raise ValueError("missing Mihomo MATCH rule")

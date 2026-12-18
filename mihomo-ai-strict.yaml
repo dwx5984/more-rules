@@ -185,6 +185,12 @@ rule-providers:
       - PROCESS-NAME,Orca
       - 'PROCESS-PATH-WILDCARD,*/Orca.app/Contents/*'
       - 'PROCESS-PATH-WILDCARD,*/Orca Agents.app/Contents/*'
+
+      # macOS WebKit 由多个应用共用。只在进程名和目标域名同时匹配时走 AI服务。
+      # Gemini 的登录和静态资源使用完整主机名，其他 WebKit 应用访问这些主机也会命中。
+      - 'AND,((PROCESS-NAME,com.apple.WebKit.Networking),(OR,((DOMAIN-SUFFIX,gemini.google.com),(DOMAIN-SUFFIX,gemini.google),(DOMAIN-SUFFIX,gemini.gstatic.com),(DOMAIN,accounts.google.com),(DOMAIN,www.google.com),(DOMAIN,clients1.google.com),(DOMAIN,ogads-pa.clients6.google.com),(DOMAIN,waa-pa.clients6.google.com),(DOMAIN,play.google.com),(DOMAIN,www.gstatic.com),(DOMAIN,ssl.gstatic.com),(DOMAIN,lh3.googleusercontent.com))))'
+      # Meta Muse，包括 hatch.metaaivm.com 和专用 API。
+      - 'AND,((PROCESS-NAME,com.apple.WebKit.Networking),(OR,((DOMAIN,muse.ai),(DOMAIN-SUFFIX,metaaivm.com),(DOMAIN-SUFFIX,meta.ai),(DOMAIN-SUFFIX,metaaiusercontent.com))))'
   overseas-ai:
     type: http
     behavior: classical

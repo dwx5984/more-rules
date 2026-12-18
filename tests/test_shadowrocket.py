@@ -62,6 +62,19 @@ class RefreshShadowrocketTest(unittest.TestCase):
         self.assertNotIn("DOMAIN,service.test,Sample AI", result)
         self.assertIn(f"FINAL,DIRECT\n{end}", result)
 
+    def test_webkit_process_constraints_do_not_become_global_domains(self):
+        expected = refresh_config(self.config, self.template, self.payloads, self.sources)
+        strict = yaml.safe_load((generator["ROOT"] / "mihomo-ai-strict.yaml").read_text(encoding="utf-8"))
+        payload = strict["rule-providers"]["mac-ai-processes"]["payload"]
+        self.assertTrue(any("com.apple.WebKit.Networking" in row for row in payload))
+        self.payloads["new-ai"].extend(payload)
+        self.assertEqual(refresh_config(self.config, self.template, self.payloads, self.sources), expected)
+
+    def test_process_or_domain_still_fails_as_unsupported(self):
+        self.payloads["new-ai"].append("OR,((PROCESS-NAME,Sample),(DOMAIN,example.org))")
+        with self.assertRaisesRegex(ValueError, "unsupported rule"):
+            refresh_config(self.config, self.template, self.payloads, self.sources)
+
     def test_missing_rules_fail_instead_of_erasing_generated_rules(self):
         self.payloads["new-ai"] = []
 
