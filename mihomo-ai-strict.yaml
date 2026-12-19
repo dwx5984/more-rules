@@ -125,6 +125,12 @@ rule-providers:
       # 包外的 Codex 运行时和 Chrome 扩展宿主，只匹配各自的安装目录。
       - 'PROCESS-PATH-WILDCARD,*/Library/Application Support/Codex/*'
       - 'PROCESS-PATH-WILDCARD,*/.codex/plugins/cache/openai-bundled/chrome/*/extension-host/*'
+      # ChatGPT Dot 位于主应用包内。单独安装的 Skydive 及其内嵌助手从用户目录启动。
+      - 'PROCESS-PATH-WILDCARD,*/.codex/skydive/Skydive.app/Contents/*'
+      # 仅匹配 Codex 专用语言服务和运行时，保留系统与项目自带的同名程序原有分流。
+      - 'PROCESS-PATH-WILDCARD,*/.cache/codex-runtimes/language-servers/*'
+      - 'PROCESS-PATH-WILDCARD,*/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node'
+      - 'PROCESS-PATH-REGEX,/[.]cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python([0-9]+([.][0-9]+)?)?$'
 
       # Claude，包括桌面应用、Electron 助手、iOS 模拟器助手和独立安装的 Claude Code。
       - PROCESS-NAME,Claude
