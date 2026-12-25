@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Based on Loyalsoldier/clash-rules. See README.md for credits and changes.
-# Clash rule source commit: 30fbf8585645132258e97196428d88d73ec7d87e
-# GeoSite source commit: 396631878a737c718bba85b87d3a4eb849fb18d9
+# Clash rule source commit: 7c78f00d290014137c981593f9b02fd6fa64d42c
+# GeoSite source commit: 6a38a651a3b81437291627879ee08464d556d3b1
 
 # Simple routing template for 3x-ui.
 # DNS privacy baseline. 3x-ui remote templates need subClashRemoteDNS enabled.
